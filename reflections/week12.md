@@ -3,3 +3,7 @@
 # Week 12 Reflection
 
 Reflect 12: Is AI sustainable? What ecological trade-offs are we willing to accept?
+
+I believe AI can become more sustainable, but it is not sustainable in its current form if its environmental costs continue to grow without sufficient transparency or accountability. AI depends on physical infrastructure, including data centers, electricity, water for cooling, and minerals used to manufacture hardware. The problem is that these costs are often hidden behind the idea of the “cloud,” while the benefits are concentrated among technology companies and users. The GPT-3 training estimate of 552.1 metric tons of CO₂e illustrates how resource-intensive developing large AI models can be.
+
+I am willing to accept some environmental costs when AI provides meaningful benefits, such as supporting education, scientific research, and solving important problems. However, convenience, unnecessary content generation, and competition to build increasingly powerful models are not automatically worth unlimited resource consumption. Companies should invest in renewable energy, more efficient systems, responsible water use, and longer-lasting hardware. They should also disclose their environmental impact so the public can evaluate the trade-offs. Ultimately, I do not think the responsibility should fall only on individual users. AI can become more sustainable, but technological progress should not come at the expense of the communities and ecosystems that make it possible.
