@@ -1,6 +1,6 @@
 # DH 101 Final Portfolio — Signal & Trace: Exploring Humanity Through the Machine
 
-**Author:** Anh Tu Le (Lê Anh Tú) — Denison University  
+**Author:** Tyler (Le Anh Tu) — Denison University  
 **Course:** DH 101 (Digital Humanities & Critical Making)  
 **Live Site:** [https://tyler-anh.github.io/DH101/](https://tyler-anh.github.io/DH101/)
 
