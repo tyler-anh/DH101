@@ -6,6 +6,7 @@
 - [Data Sources](#data-sources)
 - [Personal Reflection](#personal-reflection)
 - [Systemic vs. Individual](#systemic-vs-individual)
+- [Website Sustainability Steps](#website-sustainability-steps)
 
 ## The hidden carbon cost of a model
 
@@ -13,9 +14,7 @@
 
 ### GPT-3 training estimate
 
-# 552.1 metric tons CO₂e
-
-**1,287 MWh of electricity** · 175-billion-parameter model · released in 2020.
+**552.1 metric tons CO₂e** — **1,287 MWh of electricity** · 175-billion-parameter model · released in 2020.
 
 ### Making the number understandable
 
@@ -85,3 +84,12 @@ Companies should report model-level energy, carbon, and water use across trainin
 Responsibility is shared, but it is not equal. AI developers and data-center operators have the greatest control over infrastructure and access to operational data. Policymakers and utilities shape incentives, standards, and grid choices. Universities and other institutional buyers can demand transparency. Individual users have a smaller but real role in reducing low-value demand and asking questions. Personal restraint cannot substitute for institutional accountability.
 
 Kate Crawford’s account of AI as an extractive system is useful here: the “cloud” depends on physical resources and on decisions about whose land, water, labor, and energy are used. A sustainability claim should therefore ask not only how much carbon a system emits, but also where its materials come from, where its facilities operate, who benefits, and who carries the costs.
+
+## Website Sustainability Steps
+
+Beyond analyzing AI’s ecological footprint, I applied concrete low-impact web engineering practices directly to this portfolio site to reduce unnecessary bandwidth, compute, and energy transfer:
+
+1. **Image Compression (82.3% payload reduction):** High-resolution PNG artifacts (`image.png`, `image-1.png`, `image-2.png`, and `Civic_Language_System_Permit_2047.png`) originally totaled **7.63 MB**. Using `sips`, I generated web-optimized JPEG copies in `makes/assets/optimized/` totaling **1.35 MB**—eliminating **6.28 MB** per full portfolio view while preserving crisp legibility and keeping the original high-resolution PNGs archived for reference.
+2. **Zero-Download Procedural Audio Engine:** Instead of streaming multi-megabyte MP3/WAV background music files over the network, the site’s ambient soundscape is synthesized locally in the browser using ~4 KB of native Web Audio API code, cutting audio network transfer to **0 KB**.
+3. **On-Demand Heavy Embeds:** External interactive tools (Voyant Tools, Google My Maps, Kumu, the Twine game, and the 8-page Zine PDF) are loaded only when a visitor opens that specific artifact page and clicks to activate or view it, preventing unneeded background network requests and iframe rendering.
+4. **Zero Trackers and Zero Heavy Frameworks:** The site uses clean vanilla HTML, CSS, and JavaScript with no analytics beacons, third-party ad trackers, or bloated runtime bundles.

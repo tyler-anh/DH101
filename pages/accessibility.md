@@ -15,7 +15,11 @@ I have worked to make the site and its completed makes more accessible by:
 - checking foreground and background color combinations with the WebAIM Contrast Checker and adjusting combinations that did not meet the intended contrast requirements;
 - reviewing pages with the WAVE Accessibility Evaluator and correcting the issues I could identify;
 - checking that the site can be navigated using a keyboard and that keyboard focus remains visible;
-- organizing content with clear headings, short sections, and readable paragraphs so visitors can scan and navigate the material.
+- organizing content with clear headings, short sections, and readable paragraphs so visitors can scan and navigate the material;
+- enforcing strict semantic HTML5 landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), a skip-to-main-content link, and sequential heading levels (`H1 → H2 → H3` with a single `H1` per view, including fixing an out-of-order heading in the Sustainability page);
+- supporting `prefers-reduced-motion` and providing a manual **Reduce Motion** toggle so starfield parallax and scroll animations pause cleanly for visitors sensitive to motion;
+- ensuring the ambient background soundtrack never auto-plays without user consent or interaction and includes an always-accessible keyboard-focusable **Mute / Pause & Volume** controller (WCAG 1.4.2 Audio Control);
+- making interactive visual tools—including the Week 3 before/after selfie comparison slider and the artifact lightbox modal—fully operable with keyboard controls and `Escape` dismissal.
 
 ## Accessibility across different kinds of work
 

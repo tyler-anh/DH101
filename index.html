@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIGNAL // TRACE — Tyler (Le Anh Tu) | DH 101 AI & Critical Making Portfolio</title>
+  <meta name="description" content="DH 101 Critical Making Portfolio by Tyler (Le Anh Tu) (Denison University): 12 interactive makes, 13 weekly reflections, Final Synthesis Essay, AI-use logs, accessibility, and sustainability engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/cosmos.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+
+  <canvas id="cosmos-canvas" class="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#/home" class="brand-link" aria-label="SIGNAL TRACE Home">
+        <span class="brand-glyph" aria-hidden="true">◈</span>
+        <span class="brand-text">SIGNAL <span class="brand-slash">//</span> TRACE</span>
+      </a>
+
+      <button
+        type="button"
+        id="nav-toggle"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <a href="#/home" class="nav-link" data-route="home">Home</a>
+        <a href="#/makes" class="nav-link" data-route="makes">Makes <span class="nav-count">12</span></a>
+        <a href="#/reflections" class="nav-link" data-route="reflections">Reflections</a>
+        <a href="#/final-reflection" class="nav-link" data-route="final-reflection">Final Essay</a>
+        <a href="#/how-i-use-ai" class="nav-link" data-route="how-i-use-ai">How I Use AI</a>
+        <a href="#/sustainability" class="nav-link" data-route="sustainability">Sustainability</a>
+        <a href="#/accessibility" class="nav-link" data-route="accessibility">Accessibility</a>
+        <a href="#/about" class="nav-link" data-route="about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="route-announcer" class="sr-only" aria-live="polite"></div>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <noscript>
+      <section class="noscript-fallback">
+        <h1>DH 101 Portfolio — Tyler (Le Anh Tu)</h1>
+        <p>JavaScript is required to view the interactive portfolio shell. All markdown source documents remain readable in the repository folders: <code>/makes</code>, <code>/reflections</code>, <code>/ai-log</code>, and <code>/pages</code>.</p>
+      </section>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-meta">
+        <p class="footer-brand">SIGNAL // TRACE — DH 101 Critical Making Portfolio</p>
+        <p class="footer-sub">Tyler (Le Anh Tu) • Denison University • <a href="mailto:le_a7@denison.edu">le_a7@denison.edu</a> • MIT License</p>
+      </div>
+      <div class="footer-links">
+        <a href="#/final-reflection">Final Synthesis</a>
+        <a href="#/how-i-use-ai">AI Transparency</a>
+        <a href="#/sustainability">Sustainability</a>
+        <a href="#/accessibility">Accessibility</a>
+        <a href="https://github.com/tyler-anh/DH101" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Persistent Floating Soundscape & Motion HUD -->
+  <aside class="audio-hud" aria-label="Soundscape and motion controls">
+    <div class="audio-hud-main">
+      <button
+        type="button"
+        id="audio-toggle-btn"
+        class="hud-play-btn"
+        data-audio-ignore-autostart="true"
+        aria-pressed="false"
+        aria-label="Play ambient soundtrack"
+      >
+        <span class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span id="audio-status-label">Play Music</span>
+      </button>
+
+      <button
+        type="button"
+        id="hud-expand-btn"
+        class="hud-icon-btn"
+        data-audio-ignore-autostart="true"
+        aria-expanded="false"
+        aria-controls="hud-drawer"
+        aria-label="Open sound and motion settings"
+        title="Audio & Motion Settings"
+      >⚙</button>
+    </div>
+
+    <div id="hud-drawer" class="hud-drawer" hidden>
+      <div class="hud-row">
+        <label for="track-select" class="hud-label">Soundscape</label>
+        <select id="track-select" class="hud-select" data-audio-ignore-autostart="true">
+          <option value="orbital">Orbital Drift</option>
+          <option value="archive">Deep Archive</option>
+          <option value="solaris">Solaris Pulse</option>
+        </select>
+      </div>
+      <div class="hud-row">
+        <label for="volume-slider" class="hud-label">Volume</label>
+        <input id="volume-slider" type="range" min="0" max="0.5" step="0.02" value="0.24" class="hud-slider" data-audio-ignore-autostart="true" />
+      </div>
+      <div class="hud-row hud-row-inline">
+        <span class="hud-label">Canvas Motion</span>
+        <button type="button" id="motion-toggle-btn" class="hud-chip-btn" aria-pressed="false">
+          Reduce Motion
+        </button>
+      </div>
+      <p class="hud-eco-note">Synthesized live in-browser via Web Audio API (0 KB download).</p>
+    </div>
+  </aside>
+
+  <!-- Accessible Lightbox Dialog -->
+  <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox="true"></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-header">
+        <h2 id="lightbox-title" class="lightbox-title">Artifact View</h2>
+        <button type="button" id="lightbox-close-btn" class="lightbox-close" aria-label="Close expanded view">✕ Close</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

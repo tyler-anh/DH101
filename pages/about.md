@@ -1,5 +1,5 @@
 # *About Me*
-Hello! I'm Anh, a Computer Science and Applied Mathematics student at Denison University with a passion for artificial intelligence, software development, and exploring how technology can solve meaningful real-world problems.
+Hello! I'm Tyler, a Computer Science and Applied Mathematics student at Denison University with a passion for artificial intelligence, software development, and exploring how technology can solve meaningful real-world problems.
 
 I enjoy working at the intersection of engineering and creativity—building intelligent systems, experimenting with new technologies, and turning complex ideas into practical solutions. For me, technology is not simply about writing code or developing models; it is about understanding problems, challenging existing approaches, and creating something that makes a difference.
 
