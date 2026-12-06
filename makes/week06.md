@@ -1,32 +1,29 @@
 # Week 6 – Text & Distant Reading
 
 ## The Artifact
-A comparison of Voyant Tools and ChatGPT in analyzing Edgar Allan Poe’s The Raven.
+This artifact compares Voyant Tools' text analysis with ChatGPT's literary interpretation of Edgar Allan Poe's The Raven. Voyant revealed that the downloaded Project Gutenberg file was dominated by words such as “project” and “Gutenberg,” because the corpus included introductory and legal material as well as the poem. ChatGPT offered a reading centered on grief, repetition, Gothic imagery, and the raven, but the report checks that interpretation against the poem and keeps open the possibility that the bird also functions as a Gothic omen. The project argues that neither tool replaces careful reading or source preparation.
 
-Voyant Tools:
-1. Words Graph
+**Voyant Tools:**
+*1. Words Graph*
 <iframe style='width: 835px; height: 742px;' src='https://voyant-tools.org/tool/Trends/?query=project&query=gutenberg&query=work&query=works&query=electronic&mode=document&corpus=7de05488dbaee6b0fe697dcdd67ff739'></iframe>
 
-2. Words Link
+*2. Words Link*
 <iframe style='width: 835px; height: 742px;' src='https://voyant-tools.org/tool/Links/?query=gutenberg&query=project&query=work&query=works&query=electronic&query=terms&query=agreement&query=foundation&query=literary&query=information&query=copyright&query=copy&query=means&query=archive&query=written&query=received&query=medium&query=person&query=return&query=section&query=explanation&query=refund&query=phrase&query=associated&query=viewed&context=30&corpus=7de05488dbaee6b0fe697dcdd67ff739'></iframe>
 
+<small> A comparative analysis of The Raven using Voyant's Cirrus, Trends, and Links views and a ChatGPT literary interpretation. The report includes a comparison table showing that Voyant measures word frequency and distribution, GPT suggests possible meanings, and human reading is needed to check both against the poem's context. </small>
+
 ## Process Notes
-How did you make this?
-I analyzed the poem using Voyant, then used ChatGPT to interpret its themes and symbolism.
-What tools did you use?
-Project Gutenberg, Voyant Tools, and ChatGPT.
-What decisions did you make?
-I focused on word patterns, symbolism, and grief while comparing the strengths and limitations of each tool.
-
-## Reflection
-When machines read literature for us, we gain speed, convenience, and new ways to discover patterns that we might overlook. Tools like Voyant can count frequently used words, visualize repetition, and show how language changes throughout a text. ChatGPT can take these patterns further by suggesting interpretations of symbolism, imagery, and themes. For example, when analyzing Edgar Allan Poe’s The Raven, GPT helped me understand how the raven and the repeated word “Nevermore” represent the speaker’s grief and inability to escape painful memories.
-
-However, we also lose something when we rely too heavily on machines. Voyant can count words accurately without understanding their meaning or recognizing whether they are actually relevant to the poem. In my analysis, words related to Project Gutenberg’s copyright information appeared more frequently than meaningful literary words because the text included additional publication information. ChatGPT can offer deeper interpretations, but its confident writing may encourage readers to accept its conclusions without checking the evidence. This experience taught me that reading literature is more than collecting information or finding the “correct” interpretation. Human readers bring personal experiences, emotions, and questions that shape how they understand a poem. Machines can help us notice things we might otherwise miss, but they can also influence what we pay attention to. 
+- I downloaded The Raven through Project Gutenberg and imported the downloaded text into Voyant Tools.
+- I examined the Cirrus word cloud, Trends, and Links views to look at frequency, distribution across document segments, and associations among terms.
+- I noticed that the most frequent terms came largely from Project Gutenberg's introductory and legal material, so I treated the corpus composition as a limitation rather than a literary finding.
+- I asked ChatGPT for a literary analysis focused on themes, symbolism, imagery, sound, and narrative structure.
+- I compared GPT's reading with specific details in Poe's poem, especially the repeated “Nevermore,” and kept alternative interpretations visible instead of treating the generated explanation as definitive.
 
 ## Attribution & AI Use
-- Text: Edgar Allan Poe, The Raven (1845), accessed through Project Gutenberg.
-- Tools: Voyant Tools, ChatGPT.
-- GPT Prompt: “Establish a literary analysis of Edgar Allan Poe’s The Raven, focusing on themes, symbolism, imagery, sound, and narrative structure.”
-- Voyant Corpus: One document, 4,258 total words, and 1,070 unique word forms.
-- Limitations: Voyant's results were affected by the Gutenberg publication and licensing information included in the text file. GPT provided literary interpretations but required human evaluation of its claims and supporting evidence.
-
+- Tools used: Voyant Tools (Cirrus, Trends, and Links), ChatGPT, and Project Gutenberg as the source of the downloaded poem.
+- AI prompts (summary): The recorded prompt asked ChatGPT to establish a literary analysis of The Raven, focusing on themes, symbolism, imagery, sound, and narrative structure.
+- What AI generated: ChatGPT generated an initial interpretation connecting the raven, the repeated “Nevermore,” Gothic imagery, and the speaker's grief and increasingly obsessive state of mind.
+- What I changed or decided: I checked the interpretation against the poem, noted that the raven could also function as a Gothic omen, identified the front matter that distorted Voyant's counts, and concluded that both tools are starting points that require human judgment.
+- AI use log: [AI Use Log - Week 06](/ai-log/week06.md)
+---
+Want to explore deeper questions? Jump into [this week reflection](/reflections/week06.md).
