@@ -700,25 +700,228 @@
     `;
   }
 
+  function renderEssayInteractive(ch) {
+    const inter = ch.interactive;
+    if (!inter) return "";
+
+    if (inter.type === "identity-compare") {
+      return `
+        <div class="essay-interactive-box">
+          <h3>Interactive Portrait Comparison</h3>
+          <div class="comparison-widget">
+            <div class="comparison-viewport">
+              <img src="${esc(inter.afterSrc)}" alt="${esc(inter.afterAlt)}" class="comparison-img-base" />
+              <div class="comparison-overlay" id="essay-comp-overlay">
+                <img src="${esc(inter.beforeSrc)}" alt="${esc(inter.beforeAlt)}" class="comparison-img-top" />
+              </div>
+              <div class="comparison-divider" id="essay-comp-divider" style="left: 50%;" aria-hidden="true">
+                <span class="comparison-handle">◀ ▶</span>
+              </div>
+              <span class="comp-tag comp-tag-left">${esc(inter.beforeLabel)}</span>
+              <span class="comp-tag comp-tag-right">${esc(inter.afterLabel)}</span>
+            </div>
+            <div class="comparison-controls">
+              <label for="essay-comp-slider" class="comp-slider-label">
+                Adjust DALL·E vs. Canva AI split (<span id="essay-comp-pct">50</span>%)
+              </label>
+              <input id="essay-comp-slider" type="range" min="0" max="100" value="50" class="comp-range" />
+              <div class="essay-preset-row" role="group" aria-label="Comparison view presets">
+                <button type="button" class="filter-pill" data-essay-split="100">DALL·E (100%)</button>
+                <button type="button" class="filter-pill is-active" data-essay-split="50">Split (50/50)</button>
+                <button type="button" class="filter-pill" data-essay-split="0">Canva AI (100%)</button>
+              </div>
+            </div>
+          </div>
+          <p class="essay-static-caption">${esc(inter.explanation)}</p>
+        </div>
+      `;
+    }
+
+    if (inter.type === "weaver-toggle") {
+      const first = inter.readings[0];
+      return `
+        <div class="essay-interactive-box">
+          <h3>Interactive Artifact Re-Reading: ${esc(inter.artifactName)}</h3>
+          <p class="essay-inter-intro">${esc(inter.intro)}</p>
+          <div class="essay-toggle-bar" role="group" aria-label="Switch Perennial Weaver interpretation">
+            ${inter.readings.map((r, idx) => `
+              <button
+                type="button"
+                class="filter-pill ${idx === 0 ? "is-active" : ""}"
+                data-weaver-id="${esc(r.id)}"
+                aria-pressed="${idx === 0 ? "true" : "false"}"
+              >${esc(r.label)}</button>
+            `).join("")}
+          </div>
+          <div id="weaver-reading-panel" class="essay-callout-panel" aria-live="polite">
+            <p><strong>${esc(first.label)}:</strong> ${esc(first.summary)}</p>
+          </div>
+          <div class="essay-both-summary">
+            ${inter.readings.map((r) => `
+              <div class="essay-mini-note">
+                <strong>${esc(r.label)}:</strong> ${esc(r.summary)}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    if (inter.type === "visibility-layers") {
+      const firstLayer = inter.layers[0];
+      return `
+        <div class="essay-interactive-box">
+          <h3>Interactive Five-Layer System Anatomy</h3>
+          <p class="essay-inter-intro">${esc(inter.intro)}</p>
+          <div class="essay-layers-grid">
+            <div class="essay-layer-list" role="group" aria-label="Select AI infrastructure layer">
+              ${inter.layers.map((layer, idx) => `
+                <button
+                  type="button"
+                  class="essay-layer-btn ${idx === 0 ? "is-active" : ""}"
+                  data-layer-step="${esc(layer.step)}"
+                  aria-pressed="${idx === 0 ? "true" : "false"}"
+                >
+                  <span class="essay-layer-num">LAYER ${esc(layer.step)}</span>
+                  <span class="essay-layer-title">${esc(layer.title)}</span>
+                  <span class="essay-layer-preview">${esc(layer.source)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div id="essay-layer-detail" class="essay-callout-panel" aria-live="polite">
+              <span class="badge badge-amber">Layer ${esc(firstLayer.step)} • ${esc(firstLayer.source)}</span>
+              <p class="essay-detail-title"><strong>${esc(firstLayer.title)}</strong></p>
+              <p>${esc(firstLayer.summary)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (inter.type === "permit-scenario") {
+      const actualOpt = inter.options.find((o) => o.isActual) || inter.options[2];
+      return `
+        <div class="essay-interactive-box">
+          <h3>Interactive Scenario: 2047 Civic Language Governance</h3>
+          <p class="essay-inter-intro">${esc(inter.prompt)}</p>
+          <div class="essay-decision-grid" role="group" aria-label="Compare 2047 permit governance options">
+            ${inter.options.map((opt) => `
+              <button
+                type="button"
+                class="essay-decision-card ${opt.isActual ? "is-actual is-active" : ""}"
+                data-permit-opt="${esc(opt.id)}"
+                aria-pressed="${opt.isActual ? "true" : "false"}"
+              >
+                <span class="essay-decision-title">${esc(opt.title)}</span>
+                <span class="essay-decision-text">${esc(opt.tradeoff)}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div id="essay-permit-feedback" class="essay-callout-panel" aria-live="polite">
+            <span class="badge badge-emerald">Design-Fiction Trade-Off Analysis</span>
+            <p><strong>${esc(actualOpt.title)}:</strong> ${esc(actualOpt.tradeoff)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    return "";
+  }
+
   function renderFinalEssay() {
+    const syn = FINAL_ESSAY.synthesis;
+    const firstResp = syn.responsibilities[0];
+
     return `
       <section class="page-header">
-        <p class="eyebrow">CAPSTONE SYNTHESIS ESSAY</p>
+        <p class="eyebrow">CAPSTONE SYNTHESIS ESSAY • DH 101</p>
         <h1>${esc(FINAL_ESSAY.title)}</h1>
         <p class="page-lead">${esc(FINAL_ESSAY.subtitle)}</p>
         <p class="card-date">${esc(FINAL_ESSAY.author)}</p>
       </section>
 
-      <article class="essay-container glass-panel">
-        ${FINAL_ESSAY.sections.map((sec) => `
-          <section class="essay-section reveal">
-            <h2>${esc(sec.heading)}</h2>
-            ${sec.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+      <nav class="essay-chapter-nav glass-panel" aria-label="Jump to essay chapter">
+        <span class="essay-nav-label">Essay Progression:</span>
+        <div class="essay-nav-pills">
+          ${FINAL_ESSAY.chapters.map((ch) => `
+            <button type="button" class="week-chip" data-scroll-target="${esc(ch.id)}">
+              <span>${esc(ch.number.replace("CHAPTER ", ""))}</span> ${esc(ch.title)}
+            </button>
+          `).join("")}
+          <button type="button" class="week-chip" data-scroll-target="what-makes-us-human">
+            <span>★</span> What Makes Us Human?
+          </button>
+          <button type="button" class="week-chip" data-scroll-target="works-cited">
+            <span>§</span> Works Cited
+          </button>
+        </div>
+      </nav>
+
+      <article class="essay-container">
+        <section class="glass-panel essay-thesis-banner reveal" aria-labelledby="thesis-heading">
+          <h2 id="thesis-heading">Central Thesis</h2>
+          <blockquote class="essay-thesis-quote">${esc(FINAL_ESSAY.thesis)}</blockquote>
+          <p>${esc(FINAL_ESSAY.intro)}</p>
+        </section>
+
+        ${FINAL_ESSAY.chapters.map((ch) => `
+          <section id="${esc(ch.id)}" class="glass-panel essay-chapter reveal" aria-labelledby="${esc(ch.id)}-title">
+            <div class="essay-chapter-head">
+              <span class="badge badge-cyan">${esc(ch.number)}</span>
+              <div class="essay-project-links">
+                ${ch.projects.map((pr) => `<a href="#/makes/${esc(pr.id)}" class="week-chip">${esc(pr.label)}</a>`).join("")}
+              </div>
+            </div>
+            <h2 id="${esc(ch.id)}-title">${esc(ch.title)}: ${esc(ch.question)}</h2>
+
+            <div class="essay-prose">
+              ${ch.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+            </div>
+
+            ${ch.visuals ? `
+              <div class="essay-visuals-grid ${ch.visuals.length === 1 ? "is-single" : ""}">
+                ${ch.visuals.map((v) => `
+                  <figure class="essay-visual-card">
+                    <img src="${esc(v.src)}" alt="${esc(v.alt)}" class="artifact-img" loading="lazy" />
+                    <figcaption class="artifact-caption">${esc(v.caption)}</figcaption>
+                  </figure>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${renderEssayInteractive(ch)}
           </section>
         `).join("")}
 
-        <section class="essay-section reveal">
-          <h2>Works Cited</h2>
+        <section id="what-makes-us-human" class="glass-panel essay-synthesis-box reveal" aria-labelledby="human-question-heading">
+          <p class="eyebrow">FINAL SYNTHESIS</p>
+          <h2 id="human-question-heading">${esc(syn.heading)}</h2>
+          <div class="essay-prose">
+            ${syn.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+          </div>
+
+          <div class="essay-interactive-box essay-resp-box">
+            <h3>Reflect on Four Human Responsibilities</h3>
+            <p class="essay-inter-intro">Select a civic obligation below to see how it connects across my semester projects and course readings (the concluding argument above stands independently):</p>
+            <div class="essay-toggle-bar" role="group" aria-label="Select a human responsibility">
+              ${syn.responsibilities.map((r, idx) => `
+                <button
+                  type="button"
+                  class="filter-pill ${idx === 0 ? "is-active" : ""}"
+                  data-resp-id="${esc(r.id)}"
+                  aria-pressed="${idx === 0 ? "true" : "false"}"
+                >${esc(r.label)}</button>
+              `).join("")}
+            </div>
+            <div id="essay-resp-panel" class="essay-callout-panel" aria-live="polite">
+              <span class="badge badge-violet">${esc(firstResp.connection)}</span>
+              <p class="essay-detail-title"><strong>${esc(firstResp.label)}:</strong> ${esc(firstResp.detail)}</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="works-cited" class="glass-panel essay-chapter reveal" aria-labelledby="works-cited-heading">
+          <h2 id="works-cited-heading">Works Cited</h2>
           <ol class="works-cited-list">
             ${FINAL_ESSAY.worksCited.map((w) => `<li>${esc(w)}</li>`).join("")}
           </ol>
@@ -1109,6 +1312,124 @@
         btn.textContent = "PDF Loaded ✓";
       });
     });
+
+    // Final Essay chapter jump navigation
+    document.querySelectorAll("[data-scroll-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.scrollTarget);
+        if (target) {
+          target.scrollIntoView({ behavior: CosmosCanvas.isReducedMotion() ? "auto" : "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Final Essay Chapter 01 comparison slider & presets
+    const essaySlider = document.getElementById("essay-comp-slider");
+    const essayOverlay = document.getElementById("essay-comp-overlay");
+    const essayDivider = document.getElementById("essay-comp-divider");
+    const essayPct = document.getElementById("essay-comp-pct");
+    const essayPresetBtns = Array.from(document.querySelectorAll("[data-essay-split]"));
+    if (essaySlider && essayOverlay && essayDivider && essayPct) {
+      const setEssaySplit = (val) => {
+        const num = Math.max(0, Math.min(100, Number(val)));
+        essaySlider.value = String(num);
+        essayOverlay.style.clipPath = `inset(0 ${100 - num}% 0 0)`;
+        essayDivider.style.left = `${num}%`;
+        essayPct.textContent = String(num);
+        essayPresetBtns.forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.essaySplit) === num);
+        });
+      };
+      essaySlider.addEventListener("input", (e) => setEssaySplit(e.target.value));
+      essayPresetBtns.forEach((b) => {
+        b.addEventListener("click", () => setEssaySplit(b.dataset.essaySplit));
+      });
+    }
+
+    // Final Essay Chapter 02 Perennial Weaver toggle
+    const weaverBtns = Array.from(document.querySelectorAll("[data-weaver-id]"));
+    const weaverPanel = document.getElementById("weaver-reading-panel");
+    if (weaverBtns.length && weaverPanel) {
+      const ch2 = FINAL_ESSAY.chapters.find((c) => c.id === "chapter-02");
+      weaverBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const reading = ch2?.interactive?.readings?.find((r) => r.id === btn.dataset.weaverId);
+          if (!reading) return;
+          weaverBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          weaverPanel.innerHTML = `<p><strong>${esc(reading.label)}:</strong> ${esc(reading.summary)}</p>`;
+        });
+      });
+    }
+
+    // Final Essay Chapter 03 Five-Layer system explorer
+    const layerBtns = Array.from(document.querySelectorAll("[data-layer-step]"));
+    const layerPanel = document.getElementById("essay-layer-detail");
+    if (layerBtns.length && layerPanel) {
+      const ch3 = FINAL_ESSAY.chapters.find((c) => c.id === "chapter-03");
+      layerBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const layer = ch3?.interactive?.layers?.find((l) => l.step === btn.dataset.layerStep);
+          if (!layer) return;
+          layerBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          layerPanel.innerHTML = `
+            <span class="badge badge-amber">Layer ${esc(layer.step)} • ${esc(layer.source)}</span>
+            <p class="essay-detail-title"><strong>${esc(layer.title)}</strong></p>
+            <p>${esc(layer.summary)}</p>
+          `;
+        });
+      });
+    }
+
+    // Final Essay Chapter 04 2047 Permit decision scenario
+    const permitBtns = Array.from(document.querySelectorAll("[data-permit-opt]"));
+    const permitPanel = document.getElementById("essay-permit-feedback");
+    if (permitBtns.length && permitPanel) {
+      const ch4 = FINAL_ESSAY.chapters.find((c) => c.id === "chapter-04");
+      permitBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const opt = ch4?.interactive?.options?.find((o) => o.id === btn.dataset.permitOpt);
+          if (!opt) return;
+          permitBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          permitPanel.innerHTML = `
+            <span class="badge ${opt.isActual ? "badge-emerald" : "badge-amber"}">${opt.isActual ? "Design-Fiction Artifact Compromise" : "Alternative Trade-Off"}</span>
+            <p><strong>${esc(opt.title)}:</strong> ${esc(opt.tradeoff)}</p>
+          `;
+        });
+      });
+    }
+
+    // Final Synthesis Responsibility selector
+    const respBtns = Array.from(document.querySelectorAll("[data-resp-id]"));
+    const respPanel = document.getElementById("essay-resp-panel");
+    if (respBtns.length && respPanel) {
+      respBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = FINAL_ESSAY.synthesis?.responsibilities?.find((r) => r.id === btn.dataset.respId);
+          if (!item) return;
+          respBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          respPanel.innerHTML = `
+            <span class="badge badge-violet">${esc(item.connection)}</span>
+            <p class="essay-detail-title"><strong>${esc(item.label)}:</strong> ${esc(item.detail)}</p>
+          `;
+        });
+      });
+    }
   }
 
   function updateActiveNav(routeView) {

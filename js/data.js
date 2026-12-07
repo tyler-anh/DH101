@@ -599,54 +599,228 @@ window.DH101.WEEK02_REFLECTION = {
 };
 
 window.DH101.FINAL_ESSAY = {
-  title: "Final Synthesis: Accountable Judgment and Material Witness in the Age of AI",
-  subtitle: "Capstone Essay — Connecting 13 Weeks of Critical Making to Course Scholarship",
+  title: "What Does It Mean to Be Human in the Age of AI?",
+  subtitle: "Capstone Synthesis Essay — Identity, Creativity, Visibility, and Responsibility Across Thirteen Weeks of DH 101",
   author: "Tyler (Le Anh Tu) • DH 101, Denison University",
-  sections: [
+  thesis: "Being human in the age of AI is not defined by our ability to outperform machines. It is defined by our capacity to give meaning to what we create, recognize the people and relationships behind technological systems, and take responsibility for the consequences of our decisions.",
+  intro: "When I entered DH 101 as a Computer Science and Applied Mathematics student, I tended to view artificial intelligence through the lens of capability: how models tokenize inputs, optimize parameters, and generate outputs faster than a person can. Thirteen weeks of building twelve artifacts—from reverse-engineering DALL·E and testing portraits to mapping mineral supply chains, auditing labor zines, and drafting a 2047 civic language permit—dismantled that narrow framing. Each experiment pushed me from asking what AI can produce toward a deeper progression of human questions: how AI reshapes identity, whether generation equals creativity, what physical and human realities disappear behind polished interfaces, and who holds responsibility for the futures these systems construct.",
+  chapters: [
     {
-      heading: "Central Thesis",
+      id: "chapter-01",
+      number: "CHAPTER 01",
+      title: "IDENTITY",
+      question: "Am I still myself when AI improves me?",
+      projects: [
+        { id: "week01", label: "Week 01: Reverse-Engineering DALL·E" },
+        { id: "week03", label: "Week 03: Selfie & Identity" }
+      ],
       paragraphs: [
-        "What does it mean to be human in the age of artificial intelligence? Over thirteen weeks of critical making, my answer has shifted away from the familiar debate over whether machines can out-think or out-create people. Being human in the age of AI is not defined by defending a romantic monopoly on originality, nor by rejecting computational tools altogether. Rather, it is defined by accountable judgment and material witness: the willingness to look past polished interfaces, verify claims against primary evidence, preserve meaningful imperfection, and assume responsibility for the human labor, ecological resources, and community consent that computational systems routinely render invisible.",
-        "At the beginning of the semester, I approached AI largely through a software-engineering lens: prompts go in, outputs come out, and quality depends on technical capability. Building twelve artifacts across image generation, remix, distant reading, spatial mapping, network analysis, conversational bots, interactive fiction, print-style zines, environmental visualization, and design fiction forced me to revise that assumption. Across every medium, the hardest human work was never typing a prompt—it was deciding what a system concealed, what counted as evidence, and who carried the hidden costs."
-      ]
+        "I began the semester assuming that digital tools mostly mirror what users put into them. Reverse-engineering DALL·E in Week 1 challenged that assumption immediately: tracing OpenAI’s pipeline showed that a single prompt does not produce one inevitable picture. Instead, text and visual tokens pass through a transformer and discrete VAE to generate roughly 512 candidate images, which CLIP ranks down to 32 displayed results—while training-corpus provenance, copyright, consent, and filtering choices remain largely unseen. What looks like a neutral mirror is already a curated filtration pipeline.",
+        "That technical insight became personal in Week 3 when I submitted an unedited Photo Booth selfie from my Mac to DALL·E and then refined the output in Canva AI. Compared with my original photograph, DALL·E smoothed uneven skin tones, regularized facial symmetry, and flattened lighting toward a stylized, almost vintage-portrait norm. Even after I asked Canva AI to restore natural balance and recognizability, both AI versions looked cleaner than reality yet slightly estranged from me. I found the original Photo Booth capture more authentic precisely because its uneven lighting and natural asymmetry belonged to a real lived moment rather than a statistical average.",
+        "Catherine D’Ignazio and Lauren F. Klein’s Data Feminism (2020) helped me interpret why “improving” a face felt so politically loaded. They argue that classification systems and data products are never neutral reflections of the world; they embed power by defining which bodies, features, and patterns count as normal or desirable. Applied to portrait generation, an optimization standard for “better” skin or symmetry quietly rewards uniformity over individuality. An aesthetically pleasing image is not the same as a faithful representation of a person. Questioning how AI reshaped my own likeness forced me to ask the next question: if machines optimize representation according to hidden statistical norms, what actually makes human expression creative rather than merely generated?"
+      ],
+      interactive: {
+        type: "identity-compare",
+        beforeSrc: "makes/assets/optimized/selfie-dalle.jpg",
+        beforeAlt: "DALL·E-generated portrait of Tyler wearing a black T-shirt with a pink Tokyo label in a dorm room, showing smoothed skin texture and regularized facial symmetry.",
+        beforeLabel: "DALL·E Generation",
+        afterSrc: "makes/assets/optimized/selfie-canva-refined.jpg",
+        afterAlt: "Canva AI refinement of Tyler's dorm-room selfie aimed at restoring natural skin tone, lighting, and facial recognizability.",
+        afterLabel: "Canva AI Refinement",
+        explanation: "Written comparison (visible without interaction): My original Mac Photo Booth selfie preserved uneven dorm-room lighting and subtle facial asymmetry. DALL·E smoothed skin texture and imposed symmetrical polish, while Canva AI pulled tone and framing closer to natural recognizability—yet neither AI version preserved the unedited authenticity of the original photograph."
+      }
     },
     {
-      heading: "1. Beyond Polished Interfaces: Verification, Imperfection, and Literary Judgment",
+      id: "chapter-02",
+      number: "CHAPTER 02",
+      title: "CREATIVITY",
+      question: "Who is the creator when AI creates?",
+      projects: [
+        { id: "week04", label: "Week 04: The Last-Minute Essay" },
+        { id: "week05", label: "Week 05: Flash Between Two Worlds GIF" },
+        { id: "week06", label: "Week 06: Voyant vs. GPT (The Raven)" },
+        { id: "week09", label: "Week 09: Mira Vale & Unchosen Futures" }
+      ],
       paragraphs: [
-        "Interfaces are persuasive precisely because they look effortless. In Week 1 (Reverse Engineering DALL·E), tracing OpenAI’s technical pipeline revealed that generating a single prompt produces roughly 512 candidate images ranked by CLIP down to 32 displayed results, while leaving dataset provenance, consent, and filtering choices largely undisclosed. That realization carried directly into Week 3 (Selfie & Identity), where comparing my original Photo Booth selfie with DALL·E and Canva AI edits exposed how “improvement” enforces an implicit aesthetic norm. Smoothing skin tone and enforcing facial symmetry made the portrait look cleaner, yet eroded the subtle asymmetries that made the photograph recognizably mine. Humanity, I learned, often resides in the unoptimized trace—the irregularity that an objective function treats as noise.",
-        "This tension between statistical fluency and grounded meaning deepened in Week 6 (Text & Distant Reading). When I uploaded Edgar Allan Poe’s The Raven to Voyant Tools alongside asking ChatGPT for a literary analysis, two distinct illusions emerged. Voyant’s word-frequency charts were dominated by “project” and “Gutenberg” because I had not stripped Project Gutenberg’s front matter from the corpus: the numbers were mathematically accurate for the file, yet misleading as a claim about Poe’s poetry. Meanwhile, ChatGPT delivered a fluent, confident reading of grief and the repeated “Nevermore,” tempting the reader to accept synthesis as interpretation without checking the stanza-level text.",
-        "This pattern mirrors what Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, and Shmargaret Shmitchell diagnose in “On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?” (2021). Language models stitch together probable linguistic sequences learned from vast, unevenly curated corpora without possessing communicative intent or grounded understanding; coherence is supplied by the human reader who projects meaning onto fluent prose. Similarly, in Week 9 (Mira Vale and the Museum of Unchosen Futures), prompting a Character.AI archivist across five sessions generated sixteen plausible-sounding artifacts, yet exposed mechanical repetition, a duplicated accession number (8821), and an incomplete transcript. A coherent exhibition required human curation, rejection criteria, and adversarial follow-up questions. In Week 4 (The Last-Minute Essay), I dramatized that same boundary: when AI replaces intellectual struggle, the artifact exists, but learning disappears."
-      ]
+        "Moving from self-representation to storytelling and analysis taught me that generating pixels, transitions, or fluent prose is not the same as creating meaning. In Week 4, I designed The Last-Minute Essay, a six-panel comic using Gemini for draft captions, DALL·E for illustrations, and Canva for editing. Even though AI rendered the scenes, the narrative argument—showing a procrastinating student who copies an AI essay only to realize task completion is not learning—depended on human intent and Panel 6’s deliberate reversal. Similarly, in Week 5’s looping GIF, VEED synthesized the four-second white flare between frames, yet meaning emerged from my decision to juxtapose an uncanny online figure against a candid outdoor photograph.",
+        "In Week 6, comparing Voyant Tools with ChatGPT on Edgar Allan Poe’s “The Raven” exposed two complementary illusions of machine reading. Voyant’s word-frequency charts ranked “project” and “Gutenberg” at the top because I had not stripped Project Gutenberg’s legal front matter—proving mathematically accurate statistics can still misrepresent a poem when a human skips corpus inspection. Meanwhile, ChatGPT produced a confident thematic essay on grief and “Nevermore” that felt persuasive until I checked it against Poe’s stanzas and preserved an alternative reading of the raven as a Gothic omen. Pattern counting and probabilistic synthesis answer different questions, and neither replaces human interpretation.",
+        "Week 9’s Character.AI bot, Mira Vale, Curator of the Museum of Unchosen Futures, tested this boundary at scale. Running the same prompt across five sessions yielded sixteen fictional artifacts, from which I selected five using explicit criteria. Looking closely revealed clear generator limits: recurring mechanical imagery, scope drift equating “without AI” with “no computers,” an incomplete transcript, and a duplicated accession number (#8821). Most importantly, my follow-up interrogation of the Perennial Weaver transformed Mira’s initial praise of collective craftsmanship into a competing reading of concealed labor exploitation. Creativity, I realized, lies not in endless output, but in critical direction, curation, and interpretive accountability—a realization that immediately raised a harder question: if human judgment shapes meaning, what invisible human and material systems sit behind every AI output?"
+      ],
+      visuals: [
+        {
+          src: "makes/assets/optimized/comic-last-minute-essay.jpg",
+          alt: "Six-panel comic titled The Last-Minute Essay depicting a student who procrastinates, copies an AI-generated essay, and learns from the teacher that AI should support rather than replace learning.",
+          caption: "Week 4: The Last-Minute Essay — separating output generation from genuine human learning."
+        },
+        {
+          src: "makes/assets/gif/bright_flash_transition-ezgif.com-video-to-gif-converter.gif",
+          alt: "Looping four-second GIF transitioning via a bright white flare from a blurry horse-headed figure to an outdoor photograph of two people beside a building.",
+          caption: "Week 5: Flash Between Two Worlds — juxtaposition and looping cadence authored by human curation."
+        }
+      ],
+      interactive: {
+        type: "weaver-toggle",
+        artifactName: "The Perennial Weaver (Week 9 — Mira Vale Exhibition)",
+        intro: "Both interpretations below emerged from questioning the exact same Character.AI artifact across iterative follow-up prompts:",
+        readings: [
+          {
+            id: "craft",
+            label: "Interpretation A: Collective Craftsmanship",
+            summary: "Mira Vale’s initial framing presented the Perennial Weaver as a tactile civic loom preserving generational skill and collaborative memory in a civilization without AI—celebrating slow, shared human mastery."
+          },
+          {
+            id: "labor",
+            label: "Interpretation B: Concealed Unequal Labor",
+            summary: "When I challenged Mira with a follow-up prompt asking whether the artifact could instead signify social inequality, the reading inverted: the same woven system could extract repetitive, undervalued labor while concentrating prestige among overseers."
+          }
+        ]
+      }
     },
     {
-      heading: "2. Making the Material Cloud Visible: Infrastructure, Supply Chains, and Missing Stories",
+      id: "chapter-03",
+      number: "CHAPTER 03",
+      title: "VISIBILITY",
+      question: "What remains hidden behind artificial intelligence?",
+      projects: [
+        { id: "week07", label: "Week 07: AI Infrastructure Map" },
+        { id: "week08", label: "Week 08: NVIDIA H100 Network" },
+        { id: "week11", label: "Week 11: AI & Labor Zine" },
+        { id: "week12", label: "Week 12: AI & Ecology Infographic" }
+      ],
       paragraphs: [
-        "If the first half of the semester challenged the myth of autonomous creativity, the middle weeks dismantled the myth of an immaterial “cloud.” In Week 7 (Mapping AI Worlds) and Week 8 (Networks of Knowledge & Power), building a 20-location Google My Maps inventory and an NVIDIA H100 hardware supply-chain network in Kumu transformed AI from an abstract service into a physical, geopolitical apparatus spanning headquarters, hyperscale data centers, ASML lithography, TSMC 4N fabrication, HBM3 memory suppliers, and mineral extraction sites.",
-        "Here, Kate Crawford’s Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence (2021) proved indispensable. Crawford argues that artificial intelligence is neither artificial nor purely intelligent; it is an extractive system built from earth minerals, electrical grids, water, human labor, and classified datasets. Yet building those visualizations also taught me a sobering methodological lesson drawn from Catherine D’Ignazio and Lauren F. Klein’s Data Feminism (2020): what a visualization omits is as political as what it displays. In my Week 7 map, regional approximations could not be treated as proof of direct mine-to-model links; in my Week 8 Kumu graph, centering NVIDIA and TSMC visually foregrounded corporate hubs while leaving factory assemblers, lithium miners, and local water basins largely off-screen. Naming those absences explicitly—rather than pretending a clean diagram equals complete truth—became a core requirement of ethical making."
-      ]
+        "In the second half of the semester, my focus shifted from software interfaces to the physical geography and human labor sustaining them. Building a 20-location Google My Maps inventory in Week 7 across corporate addresses, data centers, and mineral sites alongside an NVIDIA H100 supply-chain network in Kumu in Week 8 dismantled the metaphor of an immaterial “cloud.” Every query traverses ASML lithography tools, TSMC 4N wafer fabrication, CoWoS packaging, HBM3 memory suppliers, electrical grids, cooling water, and mineral extraction.",
+        "Kate Crawford’s Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence (2021) transformed how I designed and interpreted these projects. Crawford demonstrates that AI is an extractive planetary industry built from mined earth, massive energy consumption, and underpaid human labor—not pure disembodied math. Guided by that argument, my Week 11 eight-page zine investigated Kenyan content moderation connected to the OpenAI–Sama partnership, and my Week 12 infographic translated the U.S. GAO’s GPT-3 training estimate (1,287 megawatt-hours and 552.1 metric tons of CO₂e) into roughly 11.5 U.S. household-years or 560 New York–London round-trip flights.",
+        "Yet returning to D’Ignazio and Klein’s Data Feminism (2020) forced me to confront the blind spots inside my own visualizations. What a map or network excludes shapes public understanding as powerfully as what it highlights. In Week 7, regional approximations could not prove direct mine-to-model links; in Week 8, centering NVIDIA and TSMC visually foregrounded corporate hubs while leaving assembly workers and local aquifers off-screen, and company-level partnerships could not be mistaken for H100-specific supplier contracts. In Week 11, distinguishing the reported $12.50 hourly vendor contract rate from worker take-home estimates kept me from equating the gap with pure profit without evidence; in Week 12, I explicitly flagged that CO₂e training estimates and CO₂ flight benchmarks use different accounting boundaries rather than audited developer disclosures. Seeing how much human work and ecological cost remains obscured forced me directly toward the final question of responsibility: who gets to decide how these systems operate?"
+      ],
+      visuals: [
+        {
+          src: "makes/assets/images/carbon_footprint_visualization.png",
+          alt: "Infographic titled The Hidden Carbon Cost of a Model comparing GPT-3's reported 1,287 MWh and 552.1 metric tons CO2e training footprint with 11.5 U.S. household-years and 560 New York to London round-trip flights.",
+          caption: "Week 12: Visualizing AI’s physical energy and emissions alongside explicit accounting caveats."
+        }
+      ],
+      interactive: {
+        type: "visibility-layers",
+        intro: "Explore the five physical and human layers uncovered across Weeks 7, 8, 11, and 12 (all layer summaries remain accessible below):",
+        layers: [
+          {
+            step: "01",
+            title: "Raw Materials & Mineral Extraction",
+            source: "Week 07 Infrastructure Map • Crawford (2021)",
+            summary: "Seven documented lithium, cobalt, and processing regions anchor computation in physical mines—while uneven public records require marking regional pins as approximations rather than proven mine-to-model lines."
+          },
+          {
+            step: "02",
+            title: "Semiconductor Manufacturing & Hardware Suppliers",
+            source: "Week 08 NVIDIA H100 Network",
+            summary: "TSMC 4N fabrication, CoWoS advanced packaging, ASML EUV lithography, and SK hynix/Samsung/Micron HBM3 memory form tightly coupled bottlenecks—though company-level ties must stay distinct from verified H100-specific contracts."
+          },
+          {
+            step: "03",
+            title: "Data Centers, Electricity & Water Infrastructure",
+            source: "Week 07 Map + Week 12 Ecology Infographic",
+            summary: "Seven mapped data-center hubs and GAO’s 1,287 MWh / 552.1 t CO₂e GPT-3 training estimate (approx. 11.5 U.S. household-years or 560 NY–London flights) reveal ongoing electricity and cooling-water demands behind every prompt."
+          },
+          {
+            step: "04",
+            title: "Human Annotation & Content Moderation Labor",
+            source: "Week 11 AI & Labor Zine",
+            summary: "Kenyan data annotators and trauma moderators performed essential safety work behind polished chatbot UIs. Six verified sources highlighted conflicting conditions and the need to separate $12.50/hr vendor contracts from worker take-home pay."
+          },
+          {
+            step: "05",
+            title: "Corporate Ownership & Economic Power",
+            source: "Weeks 07–08 • D’Ignazio & Klein (2020)",
+            summary: "Six corporate/legal addresses and NVIDIA/Azure network centrality concentrate capital and decision authority—demonstrating how standard visualizations amplify corporate hubs unless missing worker and community voices are explicitly named."
+          }
+        ]
+      }
     },
     {
-      heading: "3. Invisible Labor, Ecological Limits, and Community Consent",
+      id: "chapter-04",
+      number: "CHAPTER 04",
+      title: "RESPONSIBILITY",
+      question: "Who should decide the future of AI?",
+      projects: [
+        { id: "week10", label: "Week 10: The Interview That Learns You" },
+        { id: "week13", label: "Week 13: Civic Language Permit (2047)" }
+      ],
       paragraphs: [
-        "The final three weeks confronted the human and planetary stakes of those hidden infrastructures. In Week 11 (AI & Labor), my eight-page investigative zine examined outsourced data-labeling and content moderation connected to the OpenAI–Sama partnership in Kenya. Drawing on James Muldoon, Callum Cant, Mark Graham, and Alessio Ubaldi’s research on competitive AI outsourcing (Feeding the Machine, 2024), Fairwork evaluations, and investigative reporting, I saw how polished “safe” AI interfaces depend on precarious workers reviewing traumatic text. Crucially, comparing sources taught me not to collapse complex financial structures into slogans—for example, distinguishing the reported $12.50 hourly vendor contract rate from worker take-home estimates rather than assuming the difference equaled pure profit.",
-        "In Week 12 (AI & Ecology), I translated GAO’s 2025 assessment of GPT-3 training—1,287 MWh and 552.1 metric tons of CO₂e—into an infographic comparing that footprint with approximately 11.5 U.S. household-years and 560 round-trip New York–London flights, while explicitly flagging differing accounting boundaries and refusing to present a single unverified figure as a universal per-prompt emission rate. Echoing Crawford’s critique of extractive scale and Bender et al.’s warning about escalating computational costs, my personal audit showed that individual restraint matters, yet cannot substitute for corporate transparency and grid-level regulation.",
-        "Finally, Week 10 (The Interview That Learns You) and Week 13 (Civic Language System Permit 2047) brought these questions of power directly into human interaction and future governance. In the Twine interview game, players discover how quickly an automated evaluator (EVAL) reshapes human candor and pressures applicants to surrender private workplace messages. In the 2047 design-fiction permit—informed by the CARE Principles for Indigenous Data Governance and UNESCO guidance—the fictional Wren River Language Cooperative negotiates public-service text translation while suspending synthetic speech and demanding an audit, confronting a distinctly modern dilemma: a community can revoke consent for future data collection far more easily than a trained model can unlearn patterns already absorbed."
-      ]
-    },
-    {
-      heading: "Conclusion: What Remains Uniquely Ours",
-      paragraphs: [
-        "Taken together, these thirteen weeks reveal that human agency in an AI-saturated world is not an innate essence waiting to be protected from tools; it is a disciplined practice. Machines can synthesize tokens, polish pixels, cluster word frequencies, and simulate archival voices at extraordinary speed. They cannot, however, bear moral responsibility for what is erased when a dataset is scraped, when a worker is underpaid, when an aquifer cools a server rack, or when a community’s language is absorbed without ongoing consent. To remain human alongside AI is to refuse the seduction of effortless output—to inspect the pipeline, preserve the flawed and personal signature of lived experience, verify every claim, and insist that technological futures remain answerable to the people and planet that sustain them."
-      ]
+        "Once we recognize that AI systems redistribute labor, resources, and power, technical accuracy stops being an adequate standard for ethical design. In Week 10, my Twine game The Interview That Learns You placed players inside an automated hiring interview conducted by a system called EVAL. By tracking three variables—candor about a missed deadline, willingness to surrender private workplace messages involving unconsenting coworkers, and readiness to challenge EVAL’s judgment—the game revealed how automated rules quietly pressure applicants to perform compliance rather than speak honestly. Playtesting also taught me design humility: a reviewer noted that the privacy prompt carried heavy ethical weight, yet my first two variables affected final feedback far less visibly than the third.",
+        "Mar Hicks’s “Hacking the Cis-tem: Transgender Citizens and the Early Digital State” (2019) sharpened my analysis of how administrative computing shapes human agency. Although Hicks studied mid-twentieth-century British government mainframe systems rather than modern AI hiring tools, extending their historical insight illuminates contemporary automated screening: technical architectures are never merely passive calculators. They encode institutional assumptions about who counts as standard, legible, or compliant, forcing people who fall outside rigid categories to adapt to or contest the machine’s bureaucracy.",
+        "In Week 13, my design-fiction artifact Civic Language System Permit 2047 shifted from individual navigation to collective governance. Grounded in Stephanie Russo Carroll et al.’s “The CARE Principles for Indigenous Data Governance” (2020)—Collective Benefit, Authority to Control, Responsibility, and Ethics—the fictional Wren River Language Cooperative (explicitly an imagined community, not a representation of any real Indigenous nation) negotiates with Meridian Civic Systems. Rather than choosing total rejection or blind acceptance, the Cooperative separates public-service vocabulary for schools and clinics from restricted family and ceremonial archives: it renews public text translation conditionally, suspends synthetic speech, and mandates an independent audit of earlier training weights. Consent, the permit demonstrates, cannot end at initial data access when a trained model cannot easily unlearn patterns already absorbed."
+      ],
+      visuals: [
+        {
+          src: "makes/assets/optimized/civic-permit-2047.jpg",
+          alt: "Fictional 2047 Civic Language System Permit between the Wren River Language Cooperative and Meridian Civic Systems renewing conditional text translation while suspending synthetic speech and requiring an independent audit.",
+          caption: "Week 13: Civic Language System Permit (2047) — balancing public-service access with community authority and independent oversight."
+        }
+      ],
+      interactive: {
+        type: "permit-scenario",
+        prompt: "Step into the 2047 Wren River Language Cooperative’s governance dilemma: public schools and clinics rely on automated translation, yet oral-history recordings appeared in earlier training corpora without ongoing permission, and full model unlearning cannot be certified.",
+        options: [
+          {
+            id: "ban",
+            title: "Option 1: Blanket Termination",
+            tradeoff: "Maximizes immediate boundary enforcement against corporate extraction, yet abruptly cuts off public-service translation relied upon by local clinics, classrooms, and elders."
+          },
+          {
+            id: "renew",
+            title: "Option 2: Unconditional Renewal",
+            tradeoff: "Preserves uninterrupted public translation convenience, yet surrenders community authority over ceremonial archives, voice synthesis, and past unauthorized training."
+          },
+          {
+            id: "conditional",
+            title: "Option 3: Conditional Permit (Actual 2047 Artifact Choice)",
+            tradeoff: "Renews text translation strictly for public institutions, suspends synthetic speech indefinitely, distinguishes public vocabulary from ceremonial archives, and mandates an independent audit—acknowledging that governance requires ongoing negotiation rather than a single perfect fix.",
+            isActual: true
+          }
+        ]
+      }
     }
   ],
+  synthesis: {
+    heading: "WHAT MAKES US HUMAN?",
+    paragraphs: [
+      "Across these four chapters, one connected argument emerges. Being human in the age of AI never meant winning a contest of speed against statistical models. In Chapter 1, authentic identity required resisting algorithmic smoothing that erased lived imperfection. In Chapter 2, genuine creativity depended on human intention, corpus verification, and critical questioning rather than endless generation. In Chapter 3, honest understanding demanded seeing past the “cloud” to the mines, silicon fabs, electrical grids, and outsourced annotators sustaining every interface. And in Chapter 4, responsible technological futures required institutional accountability, ongoing consent, and respect for communities affected by automated rules.",
+      "Every interaction in this portfolio points back to the same civic obligation. We do not need to prove that humans are better than AI at producing images, language, or patterns. We need to decide what kinds of relationships, institutions, and obligations our technologies should serve. AI may expand what we can produce, but it should not determine what we value—for the measure of our humanity resides in the care we extend to invisible labor, the integrity we defend in our communities, and the courage we show in answering for every system we choose to build or accept."
+    ],
+    responsibilities: [
+      {
+        id: "consent",
+        label: "Consent",
+        connection: "Week 10 (The Interview That Learns You) & Week 13 (2047 Civic Permit) • Carroll et al. (2020)",
+        detail: "Meaningful consent is ongoing authority—never treating public availability of workplace chats or community archives as blanket permission for model training or voice cloning."
+      },
+      {
+        id: "judgment",
+        label: "Human Judgment",
+        connection: "Week 03 (Selfie), Week 06 (Voyant vs. GPT) & Week 09 (Mira Vale)",
+        detail: "Fluency and symmetry are not truth. Human judgment audits contaminated corpora, preserves unoptimized personal identity, and challenges flattering bot outputs."
+      },
+      {
+        id: "accountability",
+        label: "Accountability",
+        connection: "Week 01 (DALL·E), Week 11 (AI & Labor Zine) & Week 12 (Ecology) • Crawford (2021)",
+        detail: "Accountability refuses to hide behind opaque interfaces—tracing who moderates traumatic text, who pays ecological and water costs, and where visual claims lack proof."
+      },
+      {
+        id: "authority",
+        label: "Community Authority",
+        connection: "Week 07 (Map), Week 08 (Network) & Week 13 (Permit) • D’Ignazio & Klein (2020) & Hicks (2019)",
+        detail: "Communities affected by digital classification and resource extraction deserve structural power to inspect, restrict, and govern how systems represent and serve them."
+      }
+    ]
+  },
   worksCited: [
-    "Bender, Emily M., Timnit Gebru, Angelina McMillan-Major, and Shmargaret Shmitchell. “On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?” Proceedings of the 2021 ACM Conference on Fairness, Accountability, and Transparency (FAccT ’21), 2021, pp. 610–623.",
-    "Crawford, Kate. Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence. Yale University Press, 2021.",
-    "D’Ignazio, Catherine, and Lauren F. Klein. Data Feminism. MIT Press, 2020.",
-    "Global Indigenous Data Alliance (GIDA). CARE Principles for Indigenous Data Governance. 2019.",
+    "Carroll, Stephanie Russo, Ibrahim Garba, Oscar L. Figueroa-Rodríguez, Jarita Holbrook, Raymond Lovett, Simeon Materechera, Mark Parsons, Kay Raseroka, Desi Rodriguez-Lonebear, Robyn Rowe, Rodrigo Sara, Jennifer D. Walker, Jane Anderson, and Maui Hudson. “The CARE Principles for Indigenous Data Governance.” Data Science Journal, vol. 19, art. 43, 2020, pp. 1–12. DOI: 10.5334/dsj-2020-043.",
+    "Crawford, Kate. Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence. Yale University Press, 2021. ISBN 978-0-300-26463-0.",
+    "D’Ignazio, Catherine, and Lauren F. Klein. Data Feminism. The MIT Press, 2020. DOI: 10.7551/mitpress/11805.001.0001.",
+    "Hicks, Mar. “Hacking the Cis-tem: Transgender Citizens and the Early Digital State.” IEEE Annals of the History of Computing, vol. 41, no. 1, Jan.–Mar. 2019, pp. 20–33. DOI: 10.1109/MAHC.2019.2897667.",
     "Muldoon, James, Callum Cant, Mark Graham, and Alessio Ubaldi. Feeding the Machine: The Hidden Human Labor Powering AI. Bloomsbury / Canongate, 2024.",
-    "U.S. Government Accountability Office. Generative AI’s Environmental and Human Effects (GAO-25-107172). April 2025."
+    "U.S. Government Accountability Office. Generative AI’s Environmental and Human Effects. GAO-25-107172, Apr. 2025, https://www.gao.gov/products/gao-25-107172."
   ]
 };
 
