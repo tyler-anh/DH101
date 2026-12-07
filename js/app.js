@@ -1,5 +1,6 @@
 /* ==========================================================================
-   DH 101 Portfolio Application Router, Views & Interactive Components
+   DH 101 Digital Exhibition Application — Router, Motion & Interactive Views
+   Preserves 100% of existing academic content from window.DH101
    ========================================================================== */
 (() => {
   const { SITE, MAKES, WEEK02_REFLECTION, FINAL_ESSAY, PAGES } = window.DH101;
@@ -12,10 +13,13 @@
   const navEl = document.getElementById("primary-nav");
   const navToggleBtn = document.getElementById("nav-toggle");
   const progressBar = document.getElementById("scroll-progress-bar");
+  const backToTopBtn = document.getElementById("back-to-top-btn");
 
   let activeFilter = "All";
   let searchQuery = "";
+  let aiLogSearchQuery = "";
   let revealObserver = null;
+  let revealFailsafeTimer = null;
   let lastFocusedEl = null;
 
   function esc(str) {
@@ -66,22 +70,22 @@
 
   function renderMakeCard(make, index) {
     const previewHtml = make.artifact.src || make.artifact.afterImage
-      ? `<div class="card-media">
+      ? `<div class="card-media reveal-mask">
            <img
              src="${esc(make.artifact.src || make.artifact.afterImage.src)}"
              alt="${esc(make.artifact.alt || make.artifact.afterImage.alt)}"
              loading="lazy"
            />
-           <span class="card-week-chip">Week ${String(make.week).padStart(2, "0")}</span>
+           <span class="card-week-chip">NO. ${String(make.week).padStart(2, "0")}</span>
          </div>`
-      : `<div class="card-media card-media-schematic">
+      : `<div class="card-media card-media-schematic reveal-mask">
            <div class="schematic-grid" aria-hidden="true"></div>
            <span class="schematic-label">${esc(make.medium)}</span>
-           <span class="card-week-chip">Week ${String(make.week).padStart(2, "0")}</span>
+           <span class="card-week-chip">NO. ${String(make.week).padStart(2, "0")}</span>
          </div>`;
 
     return `
-      <article class="make-card reveal" style="--stagger:${(index % 4) * 70}ms">
+      <article class="make-card reveal" style="--stagger:${(index % 4) * 65}ms">
         ${previewHtml}
         <div class="card-body">
           <div class="card-meta-row">
@@ -94,7 +98,7 @@
           <p class="card-tagline">${esc(make.tagline)}</p>
           <div class="card-footer">
             <span class="card-medium">${esc(make.medium)}</span>
-            <span class="card-cta" aria-hidden="true">Explore Make →</span>
+            <span class="card-cta" aria-hidden="true">Inspect Exhibit →</span>
           </div>
         </div>
       </article>
@@ -143,7 +147,7 @@
               ${SITE.hero.introParagraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
             </div>
             <div class="hero-actions">
-              <a href="#/makes" class="btn btn-primary">Explore 12 Makes →</a>
+              <a href="#/makes" class="btn btn-primary">Enter the Exhibition (12 Makes) →</a>
               <a href="#/final-reflection" class="btn btn-secondary">Read Final Synthesis</a>
               <button type="button" id="hero-sound-btn" class="btn btn-ghost" data-audio-ignore-autostart="true">
                 ♪ Enable Ambient Sound
@@ -151,11 +155,43 @@
             </div>
           </div>
 
-          <aside class="hero-telemetry reveal" aria-label="Portfolio summary metrics">
+          <aside class="hero-telemetry reveal" aria-label="Exhibition topology and summary metrics">
             <div class="telemetry-header">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>ARCHIVE TELEMETRY // FALL 2026</span>
+              <span class="telemetry-status">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>EXHIBITION MAP // DH 101</span>
+              </span>
+              <span>FALL 2026</span>
             </div>
+
+            <svg class="exhibit-topology-svg" viewBox="0 0 360 190" role="img" aria-label="Diagram connecting four exhibition spheres: Identity, Creativity, Visibility, and Responsibility around the central question of being human.">
+              <circle class="topo-orbit" cx="180" cy="95" r="70" fill="none" />
+              <line class="topo-link" x1="72" y1="45" x2="180" y2="95" />
+              <line class="topo-link" x1="288" y1="45" x2="180" y2="95" />
+              <line class="topo-link" x1="72" y1="145" x2="180" y2="95" />
+              <line class="topo-link" x1="288" y1="145" x2="180" y2="95" />
+
+              <circle class="topo-node-circle" cx="72" cy="45" r="24" />
+              <text class="topo-label" x="72" y="43">01</text>
+              <text class="topo-sub" x="72" y="54">IDENTITY</text>
+
+              <circle class="topo-node-circle" cx="288" cy="45" r="24" />
+              <text class="topo-label" x="288" y="43">02</text>
+              <text class="topo-sub" x="288" y="54">CREATIVITY</text>
+
+              <circle class="topo-node-circle" cx="72" cy="145" r="24" />
+              <text class="topo-label" x="72" y="143">03</text>
+              <text class="topo-sub" x="72" y="154">VISIBILITY</text>
+
+              <circle class="topo-node-circle" cx="288" cy="145" r="24" />
+              <text class="topo-label" x="288" y="143">04</text>
+              <text class="topo-sub" x="288" y="154">DUTY</text>
+
+              <circle class="topo-node-core" cx="180" cy="95" r="30" />
+              <text class="topo-label" x="180" y="93">HUMAN</text>
+              <text class="topo-sub" x="180" y="104">AGENCY</text>
+            </svg>
+
             <div class="stats-grid">
               ${SITE.hero.stats.map((s) => `
                 <div class="stat-card">
@@ -166,6 +202,7 @@
                 </div>
               `).join("")}
             </div>
+
             <div class="telemetry-thesis-card">
               <h2>Core Scholarly Anchors</h2>
               <ul class="anchor-list">
@@ -182,12 +219,13 @@
       <section class="home-section reveal" aria-labelledby="featured-heading">
         <div class="section-heading-row">
           <div>
-            <p class="section-kicker">INTERACTIVE EXHIBITS</p>
+            <p class="section-kicker">CURATED EXHIBITION SPOTLIGHT</p>
             <h2 id="featured-heading">Featured Critical Makes</h2>
           </div>
-          <a href="#/makes" class="text-link">View All 12 Makes →</a>
+          <a href="#/makes" class="text-link">Explore All 12 Makes →</a>
         </div>
-        <div class="makes-grid">
+        <div class="section-rule" aria-hidden="true"></div>
+        <div class="exhibit-spotlight-grid">
           ${featuredMakes.map((m, i) => renderMakeCard(m, i)).join("")}
         </div>
       </section>
@@ -200,6 +238,7 @@
           </div>
           <a href="#/reflections" class="text-link">Read All 13 Reflections →</a>
         </div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="constellation-timeline">
           ${acts.map((act) => `
@@ -229,6 +268,7 @@
             <h2 id="pillars-heading">Transparency, Ecology &amp; Access</h2>
           </div>
         </div>
+        <div class="section-rule" aria-hidden="true"></div>
         <div class="pillars-grid">
           <article class="pillar-card">
             <h3>How I Use AI</h3>
@@ -242,10 +282,19 @@
           </article>
           <article class="pillar-card">
             <h3>Accessibility Engineering</h3>
-            <p>Strict H1 → H2 → H3 hierarchy, WCAG AA dark-mode contrast, keyboard-accessible comparison slider &amp; lightbox, reduced-motion support, and multimodal artifact descriptions.</p>
+            <p>Strict H1 → H2 → H3 hierarchy, WCAG AA contrast in both themes, keyboard-accessible comparison slider &amp; lightbox, reduced-motion support, and multimodal artifact descriptions.</p>
             <a href="#/accessibility" class="text-link">Read Accessibility Statement →</a>
           </article>
         </div>
+
+        <aside class="glass-panel home-closing-banner reveal" aria-label="Continue to Final Synthesis">
+          <div>
+            <p class="eyebrow">NEXT STOP IN THE EXHIBITION</p>
+            <h3>What Does It Mean to Be Human in the Age of AI?</h3>
+            <p>Follow the four-chapter synthesis uniting Identity, Creativity, Visibility, and Responsibility.</p>
+          </div>
+          <a href="#/final-reflection" class="btn btn-primary">Read Final Essay →</a>
+        </aside>
       </section>
     `;
   }
@@ -291,9 +340,11 @@
       </section>
 
       <section aria-labelledby="gallery-results-heading">
-        <h2 id="gallery-results-heading" class="gallery-results-heading">Artifacts (${filtered.length} shown)</h2>
+        <h2 id="gallery-results-heading" class="gallery-results-heading">Exhibition Artifacts (${filtered.length} shown)</h2>
         ${filtered.length
-          ? `<div class="makes-grid">${filtered.map((m, i) => renderMakeCard(m, i)).join("")}</div>`
+          ? `<div class="makes-grid">
+               ${filtered.map((m, i) => renderMakeCard(m, i)).join("")}
+             </div>`
           : `<div class="empty-state">
                <p>No makes match "${esc(searchQuery)}" in ${esc(activeFilter)}.</p>
                <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
@@ -307,17 +358,37 @@
     const a = make.artifact;
 
     if (a.type === "pipeline") {
+      const firstStage = a.pipelineStages[0];
       return `
-        <div class="artifact-stage-card">
+        <div class="artifact-stage-card exhibit-pipeline">
           <p class="artifact-summary">${esc(a.summary)}</p>
-          <div class="pipeline-grid" role="list" aria-label="DALL·E system reverse-engineering stages">
-            ${a.pipelineStages.map((st) => `
-              <div class="pipeline-node" role="listitem">
+          <div class="pipeline-grid" role="group" aria-label="Inspect DALL·E pipeline stages">
+            ${a.pipelineStages.map((st, idx) => `
+              <button
+                type="button"
+                class="pipeline-node ${idx === 0 ? "is-active" : ""}"
+                data-pipeline-step="${esc(st.step)}"
+                aria-pressed="${idx === 0 ? "true" : "false"}"
+              >
                 <span class="pipeline-step">STAGE ${esc(st.step)}</span>
                 <h3>${esc(st.name)}</h3>
                 <p>${esc(st.detail)}</p>
-              </div>
+              </button>
             `).join("")}
+          </div>
+          <div id="pipeline-inspector-panel" class="essay-callout-panel" aria-live="polite">
+            <span class="badge badge-cyan">Active Stage ${esc(firstStage.step)}</span>
+            <p class="essay-detail-title"><strong>${esc(firstStage.name)}:</strong> ${esc(firstStage.detail)}</p>
+          </div>
+          <div class="pipeline-contrast-strip">
+            <div class="mini-stat-card">
+              <h3>What the Interface Displays</h3>
+              <p>A prompt bar and 32 curated final candidates—appearing fast, clean, and effortless.</p>
+            </div>
+            <div class="mini-stat-card">
+              <h3>What the Interface Conceals</h3>
+              <p>512 generated candidates, CLIP ranking logic, training dataset consent, filtering rules, and human labor.</p>
+            </div>
           </div>
           <div class="artifact-actions">
             <a href="${esc(a.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${esc(a.externalLabel)} ↗</a>
@@ -359,11 +430,100 @@
       `;
     }
 
-    if (a.type === "image" || a.type === "gif") {
+    if (a.type === "image" && make.id === "week04") {
+      const beats = [
+        { n: "PANEL 01", label: "Assignment Given" },
+        { n: "PANEL 02", label: "Week Spent Gaming" },
+        { n: "PANEL 03", label: "Deadline Panic" },
+        { n: "PANEL 04", label: "Turning to AI" },
+        { n: "PANEL 05", label: "Copying & Relief" },
+        { n: "PANEL 06", label: "Teacher Reframing" }
+      ];
+      return `
+        <div class="artifact-stage-card exhibit-comic-plate">
+          <p class="artifact-summary">${esc(a.summary)}</p>
+          <figure class="artifact-figure reveal-mask">
+            <img src="${esc(a.src)}" alt="${esc(a.alt)}" class="artifact-img" loading="lazy" />
+            <figcaption class="artifact-caption">${esc(a.caption)}</figcaption>
+          </figure>
+          <div class="comic-beat-strip" aria-label="Six-panel narrative sequence">
+            ${beats.map((b) => `<div class="comic-beat"><strong>${esc(b.n)}</strong><span>${esc(b.label)}</span></div>`).join("")}
+          </div>
+          <div class="artifact-actions">
+            <button type="button" class="btn btn-primary" data-lightbox-src="${esc(a.src)}" data-lightbox-alt="${esc(a.alt)}" data-lightbox-title="${esc(make.title)}">Expand Full Comic</button>
+            ${a.original && a.original !== a.src ? `<a href="${esc(a.original)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Archival PNG ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    if (a.type === "image" && make.id === "week12") {
+      return `
+        <div class="artifact-stage-card exhibit-ecology-story">
+          <p class="artifact-summary">${esc(a.summary)}</p>
+          <div class="eco-hero-grid">
+            <figure class="artifact-figure reveal-mask">
+              <img src="${esc(a.src)}" alt="${esc(a.alt)}" class="artifact-img" loading="lazy" />
+              <figcaption class="artifact-caption">${esc(a.caption)}</figcaption>
+            </figure>
+            <div>
+              <div class="mini-stat-card">
+                <span class="badge badge-amber">GPT-3 Training Estimate</span>
+                <p class="eco-big-number">552.1 t CO₂e</p>
+                <p class="eco-energy-line">1,287 MWh electricity</p>
+              </div>
+              <div class="eco-comp-list">
+                <div class="eco-comp-item">
+                  <div class="eco-comp-top">
+                    <span>Avg U.S. Household</span>
+                    <span class="eco-comp-val">11.5 household-years</span>
+                  </div>
+                  <div class="scale-bar-track"><div class="scale-bar-fill" style="--bar-pct: 42%;"></div></div>
+                </div>
+                <div class="eco-comp-item">
+                  <div class="eco-comp-top">
+                    <span>NY–London Round Trips</span>
+                    <span class="eco-comp-val">560 flight-equivalents</span>
+                  </div>
+                  <div class="scale-bar-track"><div class="scale-bar-fill" style="--bar-pct: 82%;"></div></div>
+                </div>
+              </div>
+              <div class="artifact-actions">
+                <button type="button" class="btn btn-primary" data-lightbox-src="${esc(a.src)}" data-lightbox-alt="${esc(a.alt)}" data-lightbox-title="${esc(make.title)}">Inspect Full Infographic</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (a.type === "image" && make.id === "week13") {
+      return `
+        <div class="artifact-stage-card exhibit-dossier">
+          <div class="dossier-seals">
+            <span class="badge badge-cyan">CASE FILE: WREN RIVER // 2047</span>
+            <span class="badge badge-emerald">Text Translation: Conditionally Renewed</span>
+            <span class="badge badge-amber">Synthetic Speech: Suspended</span>
+            <span class="badge badge-violet">Audit: Mandated</span>
+          </div>
+          <p class="artifact-summary">${esc(a.summary)}</p>
+          <figure class="artifact-figure reveal-mask">
+            <img src="${esc(a.src)}" alt="${esc(a.alt)}" class="artifact-img" loading="lazy" />
+            <figcaption class="artifact-caption">${esc(a.caption)}</figcaption>
+          </figure>
+          <div class="artifact-actions">
+            <button type="button" class="btn btn-primary" data-lightbox-src="${esc(a.src)}" data-lightbox-alt="${esc(a.alt)}" data-lightbox-title="${esc(make.title)}">Inspect Permit Document</button>
+            ${a.original && a.original !== a.src ? `<a href="${esc(a.original)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Archival PNG ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    if (a.type === "image") {
       return `
         <div class="artifact-stage-card">
           <p class="artifact-summary">${esc(a.summary)}</p>
-          <figure class="artifact-figure">
+          <figure class="artifact-figure reveal-mask">
             <img src="${esc(a.src)}" alt="${esc(a.alt)}" class="artifact-img" loading="lazy" />
             <figcaption class="artifact-caption">${esc(a.caption)}</figcaption>
           </figure>
@@ -375,10 +535,44 @@
       `;
     }
 
+    if (a.type === "gif") {
+      return `
+        <div class="artifact-stage-card">
+          <p class="artifact-summary">${esc(a.summary)}</p>
+          <div class="exhibit-cinema-frame">
+            <figure class="artifact-figure">
+              <img src="${esc(a.src)}" alt="${esc(a.alt)}" class="artifact-img" loading="lazy" />
+              <figcaption class="artifact-caption">${esc(a.caption)}</figcaption>
+            </figure>
+            <div class="cinema-cadence-bar" aria-label="Looping transition cadence">
+              <span>01 // Horse-Headed Figure</span>
+              <span class="cinema-flare-badge">~4s Bright Flare Bridge</span>
+              <span>02 // Outdoor Pair Photograph</span>
+            </div>
+          </div>
+          <div class="artifact-actions">
+            <button type="button" class="btn btn-primary" data-lightbox-src="${esc(a.src)}" data-lightbox-alt="${esc(a.alt)}" data-lightbox-title="${esc(make.title)}">Expand Full Motion Frame</button>
+          </div>
+        </div>
+      `;
+    }
+
     if (a.type === "voyant") {
       return `
         <div class="artifact-stage-card">
           <p class="artifact-summary">${esc(a.summary)}</p>
+          <div class="exhibit-split-analysis">
+            <div class="split-lens-card is-voyant">
+              <span class="badge badge-amber">Quantitative Distant Reading</span>
+              <h3>Voyant Tools Lens</h3>
+              <p>Measures word frequencies, Trends, and Links across the file—revealing that Project Gutenberg legal boilerplate dominated raw counts.</p>
+            </div>
+            <div class="split-lens-card is-gpt">
+              <span class="badge badge-violet">Probabilistic Synthesis</span>
+              <h3>ChatGPT Literary Reading</h3>
+              <p>Offered fluent commentary on grief and “Nevermore,” requiring line-by-line checking to keep alternative Gothic-omen readings alive.</p>
+            </div>
+          </div>
           <div class="embed-stack">
             ${a.embeds.map((em, idx) => `
               <div class="lazy-embed-box">
@@ -470,7 +664,7 @@
           <div class="exhibition-grid">
             ${a.curatedArtifacts.map((item, idx) => `
               <article class="exhibition-card">
-                <span class="pipeline-step">ARTIFACT 0${idx + 1} • ${esc(item.theme)}</span>
+                <span class="pipeline-step">ACCESSION 0${idx + 1} • ${esc(item.theme)}</span>
                 <h3>${esc(item.title)}</h3>
                 <p>${esc(item.description)}</p>
               </article>
@@ -486,7 +680,7 @@
 
     if (a.type === "twine") {
       return `
-        <div class="artifact-stage-card">
+        <div class="artifact-stage-card exhibit-terminal">
           <p class="artifact-summary">${esc(a.summary)}</p>
           <div class="three-col-grid">
             ${a.variables.map((v) => `
@@ -518,7 +712,7 @@
 
     if (a.type === "pdf") {
       return `
-        <div class="artifact-stage-card">
+        <div class="artifact-stage-card exhibit-magazine">
           <p class="artifact-summary">${esc(a.summary)}</p>
           <ul class="bullet-list">
             ${a.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
@@ -579,11 +773,17 @@
 
       <section class="detail-section reveal" aria-labelledby="process-heading">
         <h2 id="process-heading">Process, Experimentation &amp; Iteration</h2>
-        <div class="glass-panel">
-          <ul class="bullet-list">
-            ${make.processNotes.map((n) => `<li>${esc(n)}</li>`).join("")}
-          </ul>
-        </div>
+        <details class="process-accordion" open>
+          <summary>
+            <span>Development &amp; Experimentation Notes (${make.processNotes.length} steps)</span>
+            <span class="card-date">Toggle</span>
+          </summary>
+          <div class="process-accordion-body">
+            <ul class="bullet-list">
+              ${make.processNotes.map((n) => `<li>${esc(n)}</li>`).join("")}
+            </ul>
+          </div>
+        </details>
       </section>
 
       <section class="detail-section reveal" aria-labelledby="reflection-heading">
@@ -679,6 +879,17 @@
           <a href="#/final-reflection" class="btn btn-primary">Read Capstone Final Synthesis →</a>
         </div>
       </section>
+
+      <nav class="sticky-subnav" aria-label="Jump to reflection week">
+        <span class="essay-nav-label">Jump to Week:</span>
+        <div class="essay-nav-pills">
+          ${timeline.map((r) => `
+            <button type="button" class="week-chip" data-scroll-target="reflect-${esc(r.id)}">
+              <span>W${String(r.week).padStart(2, "0")}</span>
+            </button>
+          `).join("")}
+        </div>
+      </nav>
 
       <div class="reflections-stack">
         ${timeline.map((r) => `
@@ -840,7 +1051,7 @@
         <p class="card-date">${esc(FINAL_ESSAY.author)}</p>
       </section>
 
-      <nav class="essay-chapter-nav glass-panel" aria-label="Jump to essay chapter">
+      <nav class="essay-chapter-nav sticky-subnav" aria-label="Jump to essay chapter">
         <span class="essay-nav-label">Essay Progression:</span>
         <div class="essay-nav-pills">
           ${FINAL_ESSAY.chapters.map((ch) => `
@@ -881,7 +1092,7 @@
             ${ch.visuals ? `
               <div class="essay-visuals-grid ${ch.visuals.length === 1 ? "is-single" : ""}">
                 ${ch.visuals.map((v) => `
-                  <figure class="essay-visual-card">
+                  <figure class="essay-visual-card reveal-mask">
                     <img src="${esc(v.src)}" alt="${esc(v.alt)}" class="artifact-img" loading="lazy" />
                     <figcaption class="artifact-caption">${esc(v.caption)}</figcaption>
                   </figure>
@@ -932,6 +1143,13 @@
 
   function renderHowIUseAI() {
     const p = PAGES.howIUseAI;
+    const q = aiLogSearchQuery.toLowerCase();
+    const filteredLogs = MAKES.filter((m) => {
+      if (!q) return true;
+      return [m.title, m.attribution.tools, m.attribution.prompts, m.attribution.aiGenerated, m.attribution.humanDecisions]
+        .join(" ").toLowerCase().includes(q);
+    });
+
     return `
       <section class="page-header">
         <p class="eyebrow">TRANSPARENCY &amp; ETHICS</p>
@@ -939,28 +1157,47 @@
         <p class="page-lead">${esc(p.subtitle)}</p>
       </section>
 
-      <section class="detail-section">
+      <nav class="sticky-subnav" aria-label="How I Use AI sections">
+        <span class="essay-nav-label">Documentation:</span>
+        <div class="essay-nav-pills">
+          <button type="button" class="week-chip" data-scroll-target="ai-approach">Approach</button>
+          <button type="button" class="week-chip" data-scroll-target="ai-examples">Concrete Audits</button>
+          <button type="button" class="week-chip" data-scroll-target="ai-readings">Readings</button>
+          <button type="button" class="week-chip" data-scroll-target="ai-policy">Policy</button>
+          <button type="button" class="week-chip" data-scroll-target="ai-semester-log">13-Week Log</button>
+        </div>
+      </nav>
+
+      <section id="ai-approach" class="detail-section">
         <h2>My Guiding Approach</h2>
         <div class="glass-panel">
           ${p.approach.map((para) => `<p>${esc(para)}</p>`).join("")}
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="ai-examples" class="detail-section reveal">
         <h2>Concrete Examples: Included, Modified &amp; Verified AI Output</h2>
         <div class="two-col-grid">
           ${p.concreteExamples.map((ex) => `
             <article class="glass-panel">
               <h3>${esc(ex.title)}</h3>
               <p><strong>Context:</strong> ${esc(ex.context)}</p>
-              <p><strong>AI Output:</strong> ${esc(ex.aiOutput)}</p>
-              <p><strong>Human Verification &amp; Revision:</strong> ${esc(ex.humanAction)}</p>
+              <div class="ai-log-compare">
+                <div class="ai-log-col">
+                  <h4>AI Output</h4>
+                  <p>${esc(ex.aiOutput)}</p>
+                </div>
+                <div class="ai-log-col">
+                  <h4>Human Verification</h4>
+                  <p>${esc(ex.humanAction)}</p>
+                </div>
+              </div>
             </article>
           `).join("")}
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="ai-readings" class="detail-section reveal">
         <h2>Ethical Framework: Limits, Bias &amp; Course Readings</h2>
         <div class="three-col-grid">
           ${p.ethicalReadings.map((er) => `
@@ -972,7 +1209,7 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="ai-policy" class="detail-section reveal">
         <h2>Seven-Point AI Use Policy</h2>
         <div class="policy-grid">
           ${p.policy.map((item) => `
@@ -984,35 +1221,52 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
-        <h2>Complete Semester AI-Use Log (Weeks 01–13)</h2>
-        <div class="table-wrap glass-panel">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Week / Make</th>
-                <th scope="col">Tools Used</th>
-                <th scope="col">AI Contribution</th>
-                <th scope="col">Human Decisions &amp; Verification</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${MAKES.map((m) => `
-                <tr>
-                  <td><a href="#/makes/${esc(m.id)}"><strong>W${String(m.week).padStart(2, "0")}: ${esc(m.title)}</strong></a><br><span class="table-sub">${esc(m.attribution.aiLogDate)}</span></td>
-                  <td>${esc(m.attribution.tools)}</td>
-                  <td>${esc(m.attribution.aiGenerated)}</td>
-                  <td>${esc(m.attribution.humanDecisions)}</td>
-                </tr>
-              `).join("")}
-              <tr>
-                <td><strong>W02: Reflection-Only Week</strong><br><span class="table-sub">September 13, 2026</span></td>
-                <td>None</td>
-                <td>No generative AI output used.</td>
-                <td>${esc(WEEK02_REFLECTION.aiLogNote)}</td>
-              </tr>
-            </tbody>
-          </table>
+      <section id="ai-semester-log" class="detail-section reveal">
+        <div class="section-heading-row">
+          <h2>Complete Semester AI-Use Log (Weeks 01–13)</h2>
+          <div class="search-wrap">
+            <label for="ai-log-search" class="sr-only">Filter AI-use logs</label>
+            <input
+              id="ai-log-search"
+              type="search"
+              class="search-input"
+              placeholder="Filter logs by tool or week..."
+              value="${esc(aiLogSearchQuery)}"
+            />
+          </div>
+        </div>
+        <div class="ai-log-cards">
+          ${filteredLogs.map((m) => `
+            <article class="ai-log-entry">
+              <div class="card-meta-row">
+                <span class="badge badge-cyan">Week ${String(m.week).padStart(2, "0")}</span>
+                <span class="card-date">${esc(m.attribution.aiLogDate)}</span>
+                <a href="#/makes/${esc(m.id)}" class="text-link">Open Artifact →</a>
+              </div>
+              <h3>${esc(m.title)}</h3>
+              <p><strong>Tools Used:</strong> ${esc(m.attribution.tools)}</p>
+              <div class="ai-log-compare">
+                <div class="ai-log-col">
+                  <h4>AI Contribution</h4>
+                  <p>${esc(m.attribution.aiGenerated)}</p>
+                </div>
+                <div class="ai-log-col">
+                  <h4>Human Decisions &amp; Verification</h4>
+                  <p>${esc(m.attribution.humanDecisions)}</p>
+                </div>
+              </div>
+            </article>
+          `).join("")}
+          ${(!q || "reflection-only week 02".includes(q)) ? `
+            <article class="ai-log-entry">
+              <div class="card-meta-row">
+                <span class="badge badge-outline">Week 02</span>
+                <span class="card-date">September 13, 2026</span>
+              </div>
+              <h3>Reflection-Only Week</h3>
+              <p>${esc(WEEK02_REFLECTION.aiLogNote)}</p>
+            </article>
+          ` : ""}
         </div>
       </section>
     `;
@@ -1020,6 +1274,8 @@
 
   function renderSustainability() {
     const s = PAGES.sustainability;
+    const barWidths = ["42%", "82%"];
+
     return `
       <section class="page-header">
         <p class="eyebrow">ECOLOGY &amp; MATERIAL INFRASTRUCTURE</p>
@@ -1027,7 +1283,17 @@
         <p class="page-lead">${esc(s.subtitle)}</p>
       </section>
 
-      <section class="detail-section">
+      <nav class="sticky-subnav" aria-label="Sustainability sections">
+        <span class="essay-nav-label">Report Sections:</span>
+        <div class="essay-nav-pills">
+          <button type="button" class="week-chip" data-scroll-target="eco-carbon">Carbon Cost</button>
+          <button type="button" class="week-chip" data-scroll-target="eco-site">Site Engineering</button>
+          <button type="button" class="week-chip" data-scroll-target="eco-audit">Personal Audit</button>
+          <button type="button" class="week-chip" data-scroll-target="eco-sources">Data Sources</button>
+        </div>
+      </nav>
+
+      <section id="eco-carbon" class="detail-section">
         <h2>The Hidden Carbon Cost of a Model</h2>
         <div class="eco-hero-grid">
           <div class="glass-panel eco-stat-highlight">
@@ -1037,23 +1303,32 @@
             <p class="card-date">${esc(s.headlineStat.meta)}</p>
             <h3>Scale Comparisons</h3>
             <div class="eco-comp-list">
-              ${s.comparisons.map((c) => `
+              ${s.comparisons.map((c, idx) => `
                 <div class="eco-comp-item">
-                  <div class="eco-comp-val">${esc(c.equivalent)}</div>
-                  <div class="eco-comp-label"><strong>${esc(c.label)}</strong><br><span>${esc(c.formula)}</span></div>
+                  <div class="eco-comp-top">
+                    <strong>${esc(c.label)}</strong>
+                    <span class="eco-comp-val">${esc(c.equivalent)}</span>
+                  </div>
+                  <div class="scale-bar-track"><div class="scale-bar-fill" style="--bar-pct: ${barWidths[idx] || "60%"};"></div></div>
+                  <div class="eco-comp-formula">${esc(c.formula)}</div>
                 </div>
               `).join("")}
             </div>
-            <p class="caveat-note">${esc(s.caveats)}</p>
+            <details class="process-accordion">
+              <summary><span>Methodology &amp; Accounting Boundary Caveats</span><span class="card-date">Read Note</span></summary>
+              <div class="process-accordion-body">
+                <p class="caveat-note">${esc(s.caveats)}</p>
+              </div>
+            </details>
           </div>
-          <figure class="glass-panel eco-figure">
+          <figure class="glass-panel eco-figure reveal-mask">
             <img src="makes/assets/images/carbon_footprint_visualization.png" alt="The hidden carbon cost of a model: GPT-3 training estimate and household and flight comparisons" class="artifact-img" loading="lazy" />
             <figcaption class="artifact-caption">Week 12 Infographic • Click <a href="#/makes/week12">here</a> for full attribution.</figcaption>
           </figure>
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="eco-site" class="detail-section reveal">
         <h2>Website Sustainability Steps (Concrete Reductions)</h2>
         <div class="two-col-grid">
           ${s.websiteSteps.map((st) => `
@@ -1065,7 +1340,7 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="eco-audit" class="detail-section reveal">
         <h2>Personal Audit &amp; Systemic Responsibility</h2>
         <div class="glass-panel">
           <h3>Seven-Day Query Record (${esc(s.personalAudit.window)})</h3>
@@ -1076,7 +1351,7 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="eco-sources" class="detail-section reveal">
         <h2>Data Sources</h2>
         <div class="glass-panel">
           <ol class="works-cited-list">
@@ -1089,21 +1364,39 @@
 
   function renderAccessibility() {
     const a = PAGES.accessibility;
+    const activeTheme = document.documentElement.dataset.theme === "light" ? "Light (Archival Parchment)" : "Dark (Nocturnal Exhibition)";
+    const motionState = CosmosCanvas.isReducedMotion() ? "Reduced Motion Active" : "Standard Motion Active";
+
     return `
       <section class="page-header">
-        <p class="eyebrow">INCLUSIVE &amp; SEMANTIC DESIGN</p>
+        <p class="eyebrow">INCLUSIVE &amp; SEMANTIC DESIGN REPORT</p>
         <h1>${esc(a.title)}</h1>
         <p class="page-lead">${esc(a.subtitle)}</p>
       </section>
 
-      <section class="detail-section">
-        <h2>Design Philosophy</h2>
+      <nav class="sticky-subnav" aria-label="Accessibility report sections">
+        <span class="essay-nav-label">Report Sections:</span>
+        <div class="essay-nav-pills">
+          <button type="button" class="week-chip" data-scroll-target="a11y-philosophy">Philosophy</button>
+          <button type="button" class="week-chip" data-scroll-target="a11y-implemented">Implemented Changes</button>
+          <button type="button" class="week-chip" data-scroll-target="a11y-media">Media Strategies</button>
+          <button type="button" class="week-chip" data-scroll-target="a11y-limits">Limitations &amp; Contact</button>
+        </div>
+      </nav>
+
+      <section id="a11y-philosophy" class="detail-section">
+        <h2>Design Philosophy &amp; Live Environment Status</h2>
         <div class="glass-panel">
+          <div class="dossier-seals">
+            <span class="badge badge-cyan">Active Theme: ${esc(activeTheme)}</span>
+            <span class="badge badge-emerald">${esc(motionState)}</span>
+            <span class="badge badge-violet">WCAG 2.2 AA Target</span>
+          </div>
           <p>${esc(a.intro)}</p>
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="a11y-implemented" class="detail-section reveal">
         <h2>Specific Accessibility Changes Implemented</h2>
         <div class="glass-panel">
           <ul class="bullet-list">
@@ -1112,7 +1405,7 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
+      <section id="a11y-media" class="detail-section reveal">
         <h2>Multimodal Strategies Across Media Types</h2>
         <div class="two-col-grid">
           ${a.mediaApproaches.map((m) => `
@@ -1124,8 +1417,8 @@
         </div>
       </section>
 
-      <section class="detail-section reveal">
-        <h2>Ongoing Review &amp; Feedback</h2>
+      <section id="a11y-limits" class="detail-section reveal">
+        <h2>Known Limitations &amp; Feedback</h2>
         <div class="glass-panel">
           <p>${esc(a.feedbackNote)}</p>
         </div>
@@ -1166,7 +1459,9 @@
 
   function setupScrollReveals() {
     if (revealObserver) revealObserver.disconnect();
-    const els = Array.from(document.querySelectorAll(".reveal"));
+    window.clearTimeout(revealFailsafeTimer);
+
+    const els = Array.from(document.querySelectorAll(".reveal, .reveal-mask"));
     if (CosmosCanvas.isReducedMotion() || !("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("is-visible"));
       return;
@@ -1179,9 +1474,14 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
 
     els.forEach((el) => revealObserver.observe(el));
+
+    // Failsafe: never leave any content permanently invisible
+    revealFailsafeTimer = window.setTimeout(() => {
+      els.forEach((el) => el.classList.add("is-visible"));
+    }, 1200);
   }
 
   function animateCounters() {
@@ -1222,6 +1522,7 @@
     const modal = document.getElementById("lightbox-modal");
     if (modal.hidden) return;
     modal.hidden = true;
+    document.getElementById("lightbox-img").removeAttribute("src");
     document.body.style.overflow = "";
     if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
       lastFocusedEl.focus();
@@ -1232,9 +1533,7 @@
     // Hero sound trigger
     const heroSoundBtn = document.getElementById("hero-sound-btn");
     if (heroSoundBtn) {
-      heroSoundBtn.addEventListener("click", () => {
-        AudioEngine.toggle();
-      });
+      heroSoundBtn.addEventListener("click", () => AudioEngine.toggle());
     }
 
     // Gallery filters
@@ -1259,12 +1558,48 @@
       });
     }
 
+    const aiLogSearch = document.getElementById("ai-log-search");
+    if (aiLogSearch) {
+      aiLogSearch.addEventListener("input", (e) => {
+        aiLogSearchQuery = e.target.value;
+        const caret = aiLogSearch.selectionStart;
+        renderCurrentRoute(false);
+        const fresh = document.getElementById("ai-log-search");
+        if (fresh) {
+          fresh.focus();
+          fresh.setSelectionRange(caret, caret);
+        }
+      });
+    }
+
     const resetBtn = document.getElementById("reset-filters-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         activeFilter = "All";
         searchQuery = "";
         renderCurrentRoute(false);
+      });
+    }
+
+    // Week 1 pipeline stage inspector
+    const pipeBtns = Array.from(document.querySelectorAll("[data-pipeline-step]"));
+    const pipePanel = document.getElementById("pipeline-inspector-panel");
+    if (pipeBtns.length && pipePanel) {
+      const wk1 = MAKES.find((m) => m.id === "week01");
+      pipeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = wk1?.artifact?.pipelineStages?.find((s) => s.step === btn.dataset.pipelineStep);
+          if (!st) return;
+          pipeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          pipePanel.innerHTML = `
+            <span class="badge badge-cyan">Active Stage ${esc(st.step)}</span>
+            <p class="essay-detail-title"><strong>${esc(st.name)}:</strong> ${esc(st.detail)}</p>
+          `;
+        });
       });
     }
 
@@ -1313,7 +1648,7 @@
       });
     });
 
-    // Final Essay chapter jump navigation
+    // Smooth section jump navigation (used on Essay, Reflections, How I Use AI, Sustainability, Accessibility)
     document.querySelectorAll("[data-scroll-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = document.getElementById(btn.dataset.scrollTarget);
@@ -1445,7 +1780,7 @@
     });
   }
 
-  function renderCurrentRoute(scrollTop = true) {
+  function performRouteUpdate(scrollTop = true, useTransition = false) {
     const route = parseRoute();
     let html = "";
     let pageTitle = "SIGNAL // TRACE — DH 101 Portfolio";
@@ -1483,34 +1818,93 @@
         break;
       case "about":
         html = renderAbout();
-        pageTitle = "About Anh Tu Le — SIGNAL // TRACE";
+        pageTitle = "About Tyler (Le Anh Tu) — SIGNAL // TRACE";
         break;
       default:
         html = renderHome();
-        pageTitle = "SIGNAL // TRACE — Anh Tu Le | DH 101 Portfolio";
+        pageTitle = "SIGNAL // TRACE — Tyler (Le Anh Tu) | DH 101 Portfolio";
     }
 
-    mainEl.innerHTML = html;
-    document.title = pageTitle;
-    announcerEl.textContent = `Navigated to ${pageTitle}`;
-    updateActiveNav(route.view);
-    bindViewEvents();
-    setupScrollReveals();
-    animateCounters();
+    const applyDom = () => {
+      mainEl.innerHTML = html;
+      document.title = pageTitle;
+      announcerEl.textContent = `Navigated to ${pageTitle}`;
+      updateActiveNav(route.view);
+      bindViewEvents();
+      setupScrollReveals();
+      animateCounters();
 
-    if (route.view === "reflections" && route.focusWeek) {
-      const target = document.getElementById(`reflect-${route.focusWeek}`);
-      if (target) {
-        window.setTimeout(() => target.scrollIntoView({ behavior: CosmosCanvas.isReducedMotion() ? "auto" : "smooth", block: "center" }), 60);
+      if (useTransition && !CosmosCanvas.isReducedMotion() && !document.startViewTransition) {
+        mainEl.classList.remove("view-enter");
+        void mainEl.offsetWidth;
+        mainEl.classList.add("view-enter");
       }
-    } else if (scrollTop) {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
 
-    // Close mobile nav drawer on route change
-    if (navEl.classList.contains("is-open")) {
-      navEl.classList.remove("is-open");
-      navToggleBtn.setAttribute("aria-expanded", "false");
+      if (route.view === "reflections" && route.focusWeek) {
+        const target = document.getElementById(`reflect-${route.focusWeek}`);
+        if (target) {
+          window.setTimeout(() => target.scrollIntoView({ behavior: CosmosCanvas.isReducedMotion() ? "auto" : "smooth", block: "center" }), 60);
+        }
+      } else if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      if (navEl.classList.contains("is-open")) {
+        navEl.classList.remove("is-open");
+        navToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    };
+
+    if (useTransition && typeof document.startViewTransition === "function" && !CosmosCanvas.isReducedMotion()) {
+      document.startViewTransition(applyDom);
+    } else {
+      applyDom();
+    }
+  }
+
+  function renderCurrentRoute(scrollTop = true) {
+    performRouteUpdate(scrollTop, false);
+  }
+
+  function initTheme() {
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+    if (!themeBtn) return;
+
+    const syncThemeUi = (theme) => {
+      const isLight = theme === "light";
+      document.documentElement.dataset.theme = theme;
+      themeIcon.textContent = isLight ? "☾" : "☀";
+      themeLabel.textContent = isLight ? "Dark" : "Light";
+      themeBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      themeBtn.setAttribute("aria-label", isLight ? "Switch to Dark theme" : "Switch to Light theme");
+      CosmosCanvas.refreshTheme();
+    };
+
+    syncThemeUi(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+    themeBtn.addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      const next = current === "light" ? "dark" : "light";
+      try { localStorage.setItem("dh101_theme", next); } catch (_) {}
+      syncThemeUi(next);
+      if (parseRoute().view === "accessibility") {
+        performRouteUpdate(false, false);
+      }
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: light)");
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", (e) => {
+          try {
+            if (!localStorage.getItem("dh101_theme")) {
+              syncThemeUi(e.matches ? "light" : "dark");
+            }
+          } catch (_) {}
+        });
+      }
     }
   }
 
@@ -1522,6 +1916,7 @@
     const trackSelect = document.getElementById("track-select");
     const volumeSlider = document.getElementById("volume-slider");
     const motionBtn = document.getElementById("motion-toggle-btn");
+    const audioHud = document.querySelector(".audio-hud");
 
     AudioEngine.subscribe((state) => {
       audioBtn.setAttribute("aria-pressed", state.isPlaying ? "true" : "false");
@@ -1537,7 +1932,52 @@
       }
     });
 
-    audioBtn.addEventListener("click", () => AudioEngine.toggle());
+    let hudDrag = null;
+    let suppressAudioClick = false;
+
+    audioBtn.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      const rect = audioHud.getBoundingClientRect();
+      hudDrag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startLeft: rect.left,
+        startTop: rect.top,
+        moved: false
+      };
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!hudDrag || hudDrag.pointerId !== event.pointerId) return;
+      const deltaX = event.clientX - hudDrag.startX;
+      const deltaY = event.clientY - hudDrag.startY;
+      if (!hudDrag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+
+      hudDrag.moved = true;
+      const maxLeft = Math.max(0, window.innerWidth - audioHud.offsetWidth);
+      const maxTop = Math.max(0, window.innerHeight - audioHud.offsetHeight);
+      const left = Math.min(Math.max(hudDrag.startLeft + deltaX, 0), maxLeft);
+      const top = Math.min(Math.max(hudDrag.startTop + deltaY, 0), maxTop);
+      audioHud.style.left = `${left}px`;
+      audioHud.style.top = `${top}px`;
+      audioHud.style.right = "auto";
+      audioHud.style.bottom = "auto";
+    });
+
+    const finishHudDrag = (event) => {
+      if (!hudDrag || hudDrag.pointerId !== event.pointerId) return;
+      suppressAudioClick = hudDrag.moved;
+      hudDrag = null;
+      window.setTimeout(() => { suppressAudioClick = false; }, 0);
+    };
+
+    window.addEventListener("pointerup", finishHudDrag);
+    window.addEventListener("pointercancel", finishHudDrag);
+    audioBtn.addEventListener("click", () => {
+      if (suppressAudioClick) return;
+      AudioEngine.toggle();
+    });
     trackSelect.addEventListener("change", (e) => AudioEngine.setTrack(e.target.value));
     volumeSlider.addEventListener("input", (e) => AudioEngine.setVolume(e.target.value));
 
@@ -1561,6 +2001,12 @@
       syncMotionLabel();
       setupScrollReveals();
     });
+
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: CosmosCanvas.isReducedMotion() ? "auto" : "smooth" });
+      });
+    }
   }
 
   function initGlobalChrome() {
@@ -1574,6 +2020,9 @@
       const scrollMax = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       const ratio = Math.min(Math.max(window.scrollY / scrollMax, 0), 1);
       progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+      if (backToTopBtn) {
+        backToTopBtn.hidden = window.scrollY < 420;
+      }
     }, { passive: true });
 
     document.getElementById("lightbox-close-btn").addEventListener("click", closeLightbox);
@@ -1587,10 +2036,11 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     CosmosCanvas.init(document.getElementById("cosmos-canvas"));
+    initTheme();
     AudioEngine.armAutoStart();
     initHud();
     initGlobalChrome();
-    renderCurrentRoute(false);
-    window.addEventListener("hashchange", () => renderCurrentRoute(true));
+    performRouteUpdate(false, false);
+    window.addEventListener("hashchange", () => performRouteUpdate(true, true));
   });
 })();

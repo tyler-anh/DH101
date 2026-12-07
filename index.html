@@ -7,12 +7,25 @@
   <meta name="description" content="DH 101 Critical Making Portfolio by Tyler (Le Anh Tu) (Denison University): 12 interactive makes, 13 weekly reflections, Final Synthesis Essay, AI-use logs, accessibility, and sustainability engineering." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <script defer src="js/data.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/cosmos.js"></script>
-  <script defer src="js/app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("dh101_theme");
+        const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        const theme = (saved === "light" || saved === "dark") ? saved : (prefersLight ? "light" : "dark");
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0e17'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%2352d1d6'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css?v=20261207" />
+  <script defer src="js/data.js?v=20261207"></script>
+  <script defer src="js/audio.js?v=20261207"></script>
+  <script defer src="js/cosmos.js?v=20261207"></script>
+  <script defer src="js/app.js?v=20261207"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -30,29 +43,44 @@
         <span class="brand-text">SIGNAL <span class="brand-slash">//</span> TRACE</span>
       </a>
 
-      <button
-        type="button"
-        id="nav-toggle"
-        class="nav-toggle"
-        aria-expanded="false"
-        aria-controls="primary-nav"
-        aria-label="Toggle navigation menu"
-      >
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
+      <div class="header-actions">
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+          <a href="#/home" class="nav-link" data-route="home">Home</a>
+          <a href="#/makes" class="nav-link" data-route="makes">Makes <span class="nav-count">12</span></a>
+          <a href="#/reflections" class="nav-link" data-route="reflections">Reflections</a>
+          <a href="#/final-reflection" class="nav-link" data-route="final-reflection">Final Essay</a>
+          <a href="#/how-i-use-ai" class="nav-link" data-route="how-i-use-ai">How I Use AI</a>
+          <a href="#/sustainability" class="nav-link" data-route="sustainability">Sustainability</a>
+          <a href="#/accessibility" class="nav-link" data-route="accessibility">Accessibility</a>
+          <a href="#/about" class="nav-link" data-route="about">About</a>
+        </nav>
 
-      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
-        <a href="#/home" class="nav-link" data-route="home">Home</a>
-        <a href="#/makes" class="nav-link" data-route="makes">Makes <span class="nav-count">12</span></a>
-        <a href="#/reflections" class="nav-link" data-route="reflections">Reflections</a>
-        <a href="#/final-reflection" class="nav-link" data-route="final-reflection">Final Essay</a>
-        <a href="#/how-i-use-ai" class="nav-link" data-route="how-i-use-ai">How I Use AI</a>
-        <a href="#/sustainability" class="nav-link" data-route="sustainability">Sustainability</a>
-        <a href="#/accessibility" class="nav-link" data-route="accessibility">Accessibility</a>
-        <a href="#/about" class="nav-link" data-route="about">About</a>
-      </nav>
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-btn"
+          data-audio-ignore-autostart="true"
+          aria-pressed="false"
+          aria-label="Switch color theme"
+          title="Switch Light / Dark Mode"
+        >
+          <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="theme-label">Light</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-toggle"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -83,9 +111,17 @@
     </div>
   </footer>
 
-  <!-- Persistent Floating Soundscape & Motion HUD -->
-  <aside class="audio-hud" aria-label="Soundscape and motion controls">
+  <!-- Persistent Floating Soundscape, Theme & Return-to-Top HUD -->
+  <aside class="audio-hud" aria-label="Soundscape, motion, and quick return controls">
     <div class="audio-hud-main">
+      <button
+        type="button"
+        id="back-to-top-btn"
+        class="hud-top-btn"
+        aria-label="Return to top of page"
+        title="Back to top"
+        hidden
+      >↑ Top</button>
       <button
         type="button"
         id="audio-toggle-btn"
@@ -93,6 +129,7 @@
         data-audio-ignore-autostart="true"
         aria-pressed="false"
         aria-label="Play ambient soundtrack"
+        title="Click to toggle sound; drag to move this control"
       >
         <span class="eq-bars" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
@@ -144,7 +181,7 @@
         <button type="button" id="lightbox-close-btn" class="lightbox-close" aria-label="Close expanded view">✕ Close</button>
       </div>
       <div class="lightbox-body">
-        <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+        <img id="lightbox-img" alt="" class="lightbox-img" />
         <p id="lightbox-caption" class="lightbox-caption"></p>
       </div>
     </div>

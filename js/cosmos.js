@@ -1,39 +1,34 @@
 /* ==========================================================================
-   Interactive Deep-Space Starfield & Neural Constellation Canvas
-   Respects prefers-reduced-motion & manual Reduce Motion toggle
+   Architectural Exhibition Coordinate Grid & Quiet Topology Canvas
+   Adapts cleanly to Light & Dark modes • Respects reduced-motion preferences
    ========================================================================== */
 window.DH101 = window.DH101 || {};
 
 window.DH101.CosmosCanvas = (() => {
   let canvas = null;
   let ctx = null;
-  let stars = [];
+  let nodes = [];
   let width = 0;
   let height = 0;
   let rafId = null;
   let reducedMotion = false;
   let mouseX = 0.5;
   let mouseY = 0.5;
-  let scrollBoost = 0;
-  let lastScrollY = 0;
+  let scrollY = 0;
 
-  function createStars(count) {
-    const palette = [
-      "rgba(239, 244, 251, 0.85)",
-      "rgba(92, 225, 230, 0.78)",
-      "rgba(167, 139, 250, 0.72)",
-      "rgba(245, 185, 113, 0.65)"
-    ];
-    stars = Array.from({ length: count }, (_, idx) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.6 + 0.5,
-      depth: Math.random() * 0.8 + 0.2,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: (Math.random() - 0.5) * 0.14 - 0.05,
-      phase: Math.random() * Math.PI * 2,
-      color: palette[idx % palette.length],
-      connectable: idx % 3 === 0
+  function isLightTheme() {
+    return document.documentElement.dataset.theme === "light";
+  }
+
+  function createNodes(count) {
+    nodes = Array.from({ length: count }, (_, idx) => ({
+      x: ((idx * 0.61803398875) % 1) * width,
+      y: (((idx * 0.38196601125) + (idx % 5) * 0.17) % 1) * height,
+      r: idx % 4 === 0 ? 2.1 : 1.3,
+      depth: 0.25 + (idx % 5) * 0.14,
+      vx: ((idx % 3) - 1) * 0.08,
+      vy: (((idx + 1) % 3) - 1) * 0.06,
+      phase: idx * 0.9
     }));
   }
 
@@ -45,8 +40,8 @@ window.DH101.CosmosCanvas = (() => {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const targetCount = width < 768 ? 55 : 105;
-    createStars(targetCount);
+    const targetCount = width < 768 ? 22 : 38;
+    createNodes(targetCount);
     if (reducedMotion) renderFrame(0);
   }
 
@@ -54,87 +49,92 @@ window.DH101.CosmosCanvas = (() => {
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
 
-    // Subtle cosmic nebula radial glows
-    const grad1 = ctx.createRadialGradient(
-      width * (0.2 + (mouseX - 0.5) * 0.06),
-      height * (0.25 + (mouseY - 0.5) * 0.06),
-      20,
-      width * 0.2,
-      height * 0.25,
-      Math.max(width, height) * 0.55
-    );
-    grad1.addColorStop(0, "rgba(92, 225, 230, 0.075)");
-    grad1.addColorStop(1, "rgba(6, 9, 19, 0)");
-    ctx.fillStyle = grad1;
+    const light = isLightTheme();
+    const gridColor = light ? "rgba(20, 24, 33, 0.042)" : "rgba(181, 192, 209, 0.042)";
+    const ringColor = light ? "rgba(13, 115, 119, 0.075)" : "rgba(92, 225, 230, 0.065)";
+    const lineColor = light ? "rgba(13, 115, 119, 0.13)" : "rgba(92, 225, 230, 0.11)";
+    const nodeColor = light ? "rgba(13, 115, 119, 0.35)" : "rgba(92, 225, 230, 0.36)";
+    const accentGlow = light ? "rgba(168, 93, 25, 0.05)" : "rgba(92, 225, 230, 0.055)";
+
+    // Quiet radial ambient tone (no loud neon)
+    const cx = width * (0.78 + (mouseX - 0.5) * 0.04);
+    const cy = height * (0.18 + (mouseY - 0.5) * 0.04);
+    const radial = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.45);
+    radial.addColorStop(0, accentGlow);
+    radial.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = radial;
     ctx.fillRect(0, 0, width, height);
 
-    const grad2 = ctx.createRadialGradient(
-      width * (0.82 - (mouseX - 0.5) * 0.05),
-      height * (0.72 - (mouseY - 0.5) * 0.05),
-      20,
-      width * 0.82,
-      height * 0.72,
-      Math.max(width, height) * 0.5
-    );
-    grad2.addColorStop(0, "rgba(167, 139, 250, 0.08)");
-    grad2.addColorStop(1, "rgba(6, 9, 19, 0)");
-    ctx.fillStyle = grad2;
-    ctx.fillRect(0, 0, width, height);
-
-    const parallaxX = (mouseX - 0.5) * 26;
-    const parallaxY = (mouseY - 0.5) * 20;
-
-    if (!reducedMotion) {
-      scrollBoost *= 0.92;
+    // Architectural exhibition grid lines
+    const step = width < 768 ? 72 : 96;
+    const offsetY = reducedMotion ? 0 : -(scrollY * 0.08) % step;
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < width; x += step) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, height);
     }
+    for (let y = offsetY; y < height; y += step) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(width, y + 0.5);
+    }
+    ctx.stroke();
 
-    const connectNodes = [];
-
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      if (!reducedMotion) {
-        s.x += s.vx * s.depth;
-        s.y += (s.vy - scrollBoost * 0.45) * s.depth;
-
-        if (s.x < -10) s.x = width + 10;
-        if (s.x > width + 10) s.x = -10;
-        if (s.y < -10) s.y = height + 10;
-        if (s.y > height + 10) s.y = -10;
-      }
-
-      const drawX = s.x + parallaxX * s.depth;
-      const drawY = s.y + parallaxY * s.depth;
-      const twinkle = reducedMotion ? 0.75 : 0.55 + 0.45 * Math.sin(time * 0.0014 + s.phase);
-
-      ctx.globalAlpha = twinkle;
-      ctx.fillStyle = s.color;
+    // Poised orbital exhibition rings behind top-right focal area
+    ctx.strokeStyle = ringColor;
+    ctx.lineWidth = 1;
+    const ringX = width * 0.82 + (mouseX - 0.5) * 18;
+    const ringY = height * 0.24 + (mouseY - 0.5) * 14;
+    [160, 250, 340].forEach((radius, idx) => {
       ctx.beginPath();
-      ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      const startAng = reducedMotion ? 0 : time * 0.00012 * (idx % 2 === 0 ? 1 : -1);
+      ctx.arc(ringX, ringY, radius, startAng, startAng + Math.PI * 1.45);
+      ctx.stroke();
+    });
 
-      if (s.connectable) {
-        connectNodes.push({ x: drawX, y: drawY });
+    // Subtle structural constellation nodes
+    const parallaxX = (mouseX - 0.5) * 16;
+    const parallaxY = (mouseY - 0.5) * 12;
+    const positioned = [];
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!reducedMotion) {
+        n.x += n.vx * n.depth;
+        n.y += n.vy * n.depth;
+        if (n.x < 0) n.x = width;
+        if (n.x > width) n.x = 0;
+        if (n.y < 0) n.y = height;
+        if (n.y > height) n.y = 0;
       }
+      const dx = n.x + parallaxX * n.depth;
+      const dy = n.y + parallaxY * n.depth;
+      positioned.push({ x: dx, y: dy, r: n.r });
     }
 
-    // Faint constellation filaments between nearby signal nodes
-    ctx.lineWidth = 0.7;
-    for (let i = 0; i < connectNodes.length; i++) {
-      for (let j = i + 1; j < connectNodes.length; j++) {
-        const dx = connectNodes[i].x - connectNodes[j].x;
-        const dy = connectNodes[i].y - connectNodes[j].y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 145) {
-          ctx.globalAlpha = (1 - dist / 145) * 0.16;
-          ctx.strokeStyle = "#5CE1E6";
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < positioned.length; i++) {
+      for (let j = i + 1; j < positioned.length; j++) {
+        const dist = Math.hypot(positioned[i].x - positioned[j].x, positioned[i].y - positioned[j].y);
+        if (dist < 190) {
+          ctx.globalAlpha = (1 - dist / 190) * 0.65;
           ctx.beginPath();
-          ctx.moveTo(connectNodes[i].x, connectNodes[i].y);
-          ctx.lineTo(connectNodes[j].x, connectNodes[j].y);
+          ctx.moveTo(positioned[i].x, positioned[i].y);
+          ctx.lineTo(positioned[j].x, positioned[j].y);
           ctx.stroke();
         }
       }
     }
+
     ctx.globalAlpha = 1;
+    ctx.fillStyle = nodeColor;
+    for (const p of positioned) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function loop(time) {
@@ -154,6 +154,10 @@ window.DH101.CosmosCanvas = (() => {
     } else if (!rafId) {
       rafId = window.requestAnimationFrame(loop);
     }
+  }
+
+  function refreshTheme() {
+    if (reducedMotion) renderFrame(0);
   }
 
   function init(canvasEl) {
@@ -176,9 +180,7 @@ window.DH101.CosmosCanvas = (() => {
     }, { passive: true });
 
     window.addEventListener("scroll", () => {
-      const y = window.scrollY;
-      scrollBoost = Math.max(-8, Math.min(8, (y - lastScrollY) * 0.15));
-      lastScrollY = y;
+      scrollY = window.scrollY;
     }, { passive: true });
 
     if (reducedMotion) {
@@ -188,5 +190,5 @@ window.DH101.CosmosCanvas = (() => {
     }
   }
 
-  return { init, setReducedMotion, isReducedMotion: () => reducedMotion };
+  return { init, setReducedMotion, refreshTheme, isReducedMotion: () => reducedMotion };
 })();
